@@ -296,43 +296,55 @@ const DEFAULT_LOGO = `<svg viewBox="160 70 220 160" xmlns="http://www.w3.org/200
   <path fill="#fff" d="M170 77 L190 80 C203 118 222 150 270 150 C318 150 337 118 350 80 L370 77 L346 219 L322 217 C311 196 302 190 270 190 C238 190 229 196 218 217 L194 219 Z"/>
 </svg>`;
 
-const PRICE_VERSION = '2026-12-04';   // อัปเดตราคา ณ วันที่
-const C_STD = 'ขาวแพลทินัมมุก,เทาเออร์เบิร์นมุก,ดำคริสตัลมุก,เงินเมทัลลิก';
+const PRICE_VERSION = '2026-12-04 (r2)';   // อัปเดตราคา/ค่าสี ณ วันที่
+// ค่าสี: "ชื่อสี:ค่าสีเพิ่ม" — อ้างอิง honda.co.th (4 ธ.ค. 2026); สีที่ไม่มีตัวเลขในประกาศ ตั้งไว้ 0
+const WH='ขาวแพลทินัม (มุก)', BK='ดำคริสตัล (มุก)', MG='เทาเมทิเออรอยด์ (เมทัลลิก)', LS='เงินลูนาร์ (เมทัลลิก)',
+      RD='แดงอิกไนต์ (เมทัลลิก)', CB='น้ำเงินแคนยอนริเวอร์ (เมทัลลิก)', UG='เทาเออร์เบิร์น (มุก)';
+const col=(...a)=>a.join(',');
+const CITY      = col(WH, MG, LS, RD, BK+':6000');
+const CITY_RS   = col(WH, MG, LS, RD, BK+':6000');
+const CIVIC_EL  = col(WH, MG, BK, CB);
+const CIVIC_RS  = col(WH, MG, BK, RD);
+const HRV_E     = col(MG, UG, WH+':12000', BK+':8000');
+const HRV_EL    = col(MG, UG, WH+':12000', BK+':8000', 'โรสโกลด์ (เมทัลลิก) หลังคาดำ');
+const HRV_TS    = col(UG, BK, WH+':4000');
+const HRV_RS    = col(UG, BK, WH+':4000', 'โรสโกลด์ (เมทัลลิก) หลังคาดำ:2000');
+const CRV       = col(WH, MG, BK, CB);
+const ACCORD    = col(WH, MG, BK+':10000');
 const DEFAULT_MODELS = [
-  {model:'City', type:'S', price:599000, colors:C_STD},
-  {model:'City', type:'e:HEV V', price:649000, colors:C_STD},
-  {model:'City', type:'e:HEV SV', price:719000, colors:C_STD},
-  {model:'City', type:'e:HEV RS', price:769000, colors:C_STD+',แดงอิกไนต์เมทัลลิก'},
-  {model:'City Hatchback', type:'S', price:599000, colors:C_STD},
-  {model:'City Hatchback', type:'e:HEV V', price:649000, colors:C_STD},
-  {model:'City Hatchback', type:'e:HEV SV', price:729000, colors:C_STD},
-  {model:'City Hatchback', type:'e:HEV RS', price:779000, colors:C_STD+',แดงอิกไนต์เมทัลลิก'},
-  {model:'WR-V', type:'SV', price:799000, colors:C_STD},
-  {model:'WR-V', type:'RS', price:869000, colors:C_STD},
-  {model:'BR-V', type:'E', price:915000, colors:C_STD},
-  {model:'BR-V', type:'EL', price:973000, colors:C_STD},
-  {model:'HR-V', type:'e:HEV E', price:929000, colors:'เทาเออร์เบิร์นมุก,ขาวแพลทินัมมุก:12000,ดำคริสตัลมุก:8000'},
-  {model:'HR-V', type:'e:HEV EL', price:1099000, colors:'เทาเออร์เบิร์นมุก,ขาวแพลทินัมมุก:12000,ดำคริสตัลมุก:8000'},
-  {model:'HR-V', type:'e:HEV HRC TrailSport', price:1127000, colors:'เทาเออร์เบิร์นมุก,ดำคริสตัลมุก,ขาวแพลทินัมมุก:4000'},
-  {model:'HR-V', type:'e:HEV RS', price:1207000, colors:'เทาเออร์เบิร์นมุก,ดำคริสตัลมุก,ขาวแพลทินัมมุก:4000,โรสโกลด์เมทัลลิก หลังคาดำ:2000'},
-  {model:'Civic', type:'e:HEV EL', price:949000, colors:C_STD},
-  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:C_STD},
-  {model:'Civic', type:'e:HEV RS', price:1259000, colors:C_STD},
-  {model:'Civic Type R', type:'Type R', price:3990000, colors:'ขาวแชมเปียนชิพ,ดำคริสตัลมุก,แดงเรซซิ่ง'},
-  {model:'CR-V', type:'e:HEV E', price:1409000, colors:C_STD},
-  {model:'CR-V', type:'e:HEV ES', price:1559000, colors:C_STD},
-  {model:'CR-V', type:'e:HEV HuNT', price:1609000, colors:C_STD},
-  {model:'CR-V', type:'e:HEV RS', price:1669000, colors:C_STD},
-  {model:'CR-V', type:'e:HEV RS 4WD', price:1739000, colors:C_STD},
-  {model:'CR-V', type:'HRC TrailSport (AWD)', price:1799000, colors:'เทาเออร์เบิร์นมุก'},
-  {model:'Accord', type:'e:HEV E', price:1479000, colors:C_STD},
-  {model:'Accord', type:'e:HEV EL', price:1629000, colors:C_STD},
-  {model:'Accord', type:'e:HEV RS', price:1764000, colors:C_STD},
-  {model:'Avancier', type:'e:HEV (6 ที่นั่ง)', price:1889000, colors:C_STD},
-  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:C_STD},
-  {model:'e:N1', type:'EV', price:1199000, colors:C_STD},
-  {model:'e:N2', type:'EV', price:1429000, colors:C_STD},
-  {model:'Super-ONE', type:'EV', price:990000, colors:C_STD},
+  {model:'City', type:'S', price:599000, colors:CITY},
+  {model:'City', type:'e:HEV V', price:649000, colors:CITY},
+  {model:'City', type:'e:HEV SV', price:719000, colors:CITY},
+  {model:'City', type:'e:HEV RS', price:769000, colors:CITY_RS},
+  {model:'City Hatchback', type:'S', price:599000, colors:CITY},
+  {model:'City Hatchback', type:'e:HEV V', price:659000, colors:CITY},
+  {model:'City Hatchback', type:'e:HEV SV', price:729000, colors:CITY},
+  {model:'City Hatchback', type:'e:HEV RS', price:779000, colors:CITY_RS},
+  {model:'HR-V', type:'e:HEV E', price:929000, colors:HRV_E},
+  {model:'HR-V', type:'e:HEV EL', price:1099000, colors:HRV_EL},
+  {model:'HR-V', type:'e:HEV HRC TrailSport', price:1127000, colors:HRV_TS},
+  {model:'HR-V', type:'e:HEV RS', price:1207000, colors:HRV_RS},
+  {model:'Civic', type:'e:HEV EL', price:949000, colors:CIVIC_EL},
+  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:CIVIC_EL},
+  {model:'Civic', type:'e:HEV RS', price:1259000, colors:CIVIC_RS},
+  {model:'Civic Type R', type:'Type R', price:3990000, colors:col('ขาวแชมเปียนชิป', BK, 'แดงเรซซิ่ง', 'น้ำเงินโซนิค (มุก)')},
+  {model:'CR-V', type:'e:HEV E', price:1409000, colors:CRV},
+  {model:'CR-V', type:'e:HEV ES', price:1559000, colors:CRV},
+  {model:'CR-V', type:'e:HEV RS', price:1669000, colors:CRV},
+  {model:'CR-V', type:'e:HEV RS 4WD', price:1749000, colors:CRV},
+  {model:'CR-V', type:'e:HEV HRC TrailSport', price:1799000, colors:col(UG)},
+  {model:'Accord', type:'e:HEV E', price:1479000, colors:ACCORD},
+  {model:'Accord', type:'e:HEV EL', price:1629000, colors:ACCORD},
+  {model:'Accord', type:'e:HEV RS', price:1764000, colors:ACCORD},
+  {model:'Avancier', type:'RS 4WD', price:1889000, colors:col(WH, MG, BK, 'โรสโกลด์ (เมทัลลิก) หลังคาดำ:10000')},
+  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:col(WH, 'ดำทไวไลต์มิสต์ (มุก):10000')},
+  {model:'e:N1', type:'EV', price:1199000, colors:col(MG, BK, WH+':4000')},
+  {model:'e:N2', type:'EV', price:1429000, colors:col(MG, BK, 'ขาวไดมอนด์ดัสต์ (มุก):4000')},
+  {model:'Super-ONE', type:'EV', price:990000, colors:col('เทาลูมินัส หลังคาดำ (ทูโทน)')},
+  {model:'WR-V', type:'SV', price:799000, colors:col(WH, MG, LS, BK, RD)},
+  {model:'WR-V', type:'RS', price:869000, colors:col(WH, MG, LS, BK, RD)},
+  {model:'BR-V', type:'E', price:915000, colors:col(WH, MG, LS, BK)},
+  {model:'BR-V', type:'EL', price:973000, colors:col(WH, MG, LS, BK)},
 ];
 const TERMS = [48,60,72,84];
 const DEFAULT_RATES = {48:0.80, 60:1.25, 72:1.60, 84:1.99};
