@@ -59,6 +59,9 @@
   .opt .pick input{width:15px;height:15px;accent-color:#fff;vertical-align:-2px;margin:0 4px 0 0;cursor:pointer}
   .ins .yr{color:var(--muted);font-size:11px}
   .ins input.rate.edited,.dsp input.rate{background:#fffbe6}
+  .finchk{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
+  .finchk input{width:auto;margin:0;accent-color:var(--ink)}
+  .finance.off td{opacity:.45;text-decoration:line-through}
   .tiernote{font-size:11px;color:var(--muted);text-align:right}
   .tiernote a,.dspnote a{color:var(--ink)}
   .dspbar{padding:5px 8px;border-top:1px solid var(--line);background:var(--tint);font-size:13px}
@@ -176,6 +179,8 @@
     .opt.hidden-opt,.dspsec.hidden-opt{display:none}
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
     .dspbar{display:none}
+    .finance.off{display:none}
+    .finchk input{display:none}
     .dspsec{margin-top:6px}
     table.dsp2 td{padding:1px 6px;font-size:11.5px}
     table.dsp2 input.rate{background:transparent}
@@ -512,7 +517,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0;
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true;
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -608,16 +613,16 @@ function optHTML(i){
     <tr><td class="k"><div class="downwrap">เงินดาวน์ <input class="num pct" data-f="downPct" value="" placeholder="%">%</div></td>
         <td><input class="num money" data-f="downAmt" value=""></td><td class="u">บาท</td></tr>
     <tr><td class="k">บวก/ลด ยอดจัด <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="financeAdj" value="${o.financeAdj?fmt(o.financeAdj):''}" placeholder="0"></td><td class="u">บาท</td></tr>
-    <tr class="finance"><td class="k" style="color:inherit">ยอดจัดไฟแนนซ์</td><td class="num" data-o="finance"></td><td class="u">บาท</td></tr>
+    <tr class="finance ${o.fin?'':'off'}"><td class="k" style="color:inherit"><label class="finchk" title="ติ๊กเพื่อแสดงยอดจัด/ตารางค่างวดในใบเสนอราคา"><input type="checkbox" data-f="fin" ${o.fin?'checked':''}> ยอดจัดไฟแนนซ์</label></td><td class="num" data-o="finance"></td><td class="u">บาท</td></tr>
    </table>
-   <table class="ins">
+   <table class="ins" ${o.fin?'':'style="display:none"'}>
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
     ${terms.map(m=>`<tr data-m="${m}"><td>${m} งวด <span class="yr">(${+(m/12).toFixed(2)} ปี)</span></td>
       <td class="num"><input class="num rate" data-rate="${m}" value="${o.rates[m]}"></td>
       <td class="num big" data-o="inst${m}"></td></tr>`).join('')}
     <tr><td colspan="3" class="tiernote" data-o="tier"></td></tr>
    </table>
-   <div class="dspbar ${o.dsp.on?'':'no-print'}">
+   <div class="dspbar ${o.dsp.on?'':'no-print'}" ${o.fin?'':'style="display:none"'}>
      ${o._dspOk?`<label><input type="checkbox" data-f="dspOn" ${o.dsp.on?'checked':''}> โปรผ่อนพิเศษ <b>Double Smile Plan (DSP)</b></label>`
               :`<span class="muted">Double Smile Plan: ไม่มีรุ่นนี้ในตาราง DSP</span>`}
    </div>
@@ -625,7 +630,7 @@ function optHTML(i){
 }
 function dspSection(i){
   const o=state.opts[i];
-  if(!(o.dsp.on&&o._dspOk)) return '';
+  if(!(o.fin&&o.dsp.on&&o._dspOk)) return '';
   const td=f=>DSP_TERMS.map(n=>`<td class="num">${f(n)}</td>`).join('');
   const sp=h=>`<td colspan="3" class="num">${h}</td>`;
   const sub=t=>`<tr class="sub"><td colspan="4">${t}</td></tr>`;
@@ -734,6 +739,7 @@ function onChange(e){
   else if(f==='type'){ const m=models.find(x=>x.model===o.model&&x.type===e.target.value); o.type=m.type;o.price=m.price;o.rateAuto=true; pickColor(o); renderOpts(); }
   else if(f==='color'){ const c=parseColors(curModel(o).colors).find(c=>c.name===e.target.value); o.color=c.name;o.colorExtra=c.extra; renderOpts(); }
   else if(f==='show'){ o.show=e.target.checked; renderOpts(); }
+  else if(f==='fin'){ o.fin=e.target.checked; renderOpts(); }
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
   else if(e.target.dataset.dspext){ o.dsp.ext[e.target.dataset.dspext]=+e.target.value; update(); }
