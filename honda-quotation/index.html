@@ -54,8 +54,35 @@
   .customer label{white-space:nowrap;color:var(--muted);font-size:12.5px}
 
   /* comparison */
-  .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .compare.single{grid-template-columns:1fr}
+  .compare{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:10px}
+  .opt.hidden-opt{opacity:.45}
+  .opt .pick input{width:15px;height:15px;accent-color:#fff;vertical-align:-2px;margin:0 4px 0 0;cursor:pointer}
+  .ins .yr{color:var(--muted);font-size:11px}
+  .ins input.rate.edited,.dsp input.rate{background:#fffbe6}
+  .tiernote{font-size:11px;color:var(--muted);text-align:right}
+  .tiernote a,.dspnote a{color:var(--ink)}
+  .dspbar{padding:5px 8px;border-top:1px solid var(--line);background:var(--tint);font-size:13px}
+  .dspbar input{width:auto;accent-color:var(--ink);vertical-align:-2px}
+  .muted{color:var(--muted);font-size:11.5px}
+  table.dsp th{background:var(--ink);color:#fff;font-size:12px;text-align:right}
+  table.dsp th:first-child{text-align:left}
+  table.dsp td{font-size:12.5px}
+  table.dsp td.k{width:auto}
+  table.dsp input.rate{width:52px}
+  table.dsp select{text-align:right}
+  table.dsp tr.hl td{font-weight:800}
+  .dspnote{font-size:11px;color:var(--muted);padding:3px 8px;text-align:right}
+  table.dsp{table-layout:fixed}
+  table.dsp td.k,table.dsp th:first-child{width:38%}
+  table.dsp select{width:100%;padding:1px 0}
+  .compare.c3 .opt{font-size:12px}
+  .compare.c3 td{padding:2px 4px}
+  .compare.c3 td.k{white-space:normal}
+  .compare.c3 .ins .int{font-size:10.5px}
+  .compare.c3 .ins td.big{font-size:13.5px}
+  .compare.c3 .ins input.rate{width:44px}
+  .compare.c3 table.dsp input.rate{width:40px}
+  .compare.c3 .sec-title{font-size:12.5px}
   .opt .sec-title .tag{font-size:12px;opacity:.85}
   table{width:100%;border-collapse:collapse}
   td,th{border-bottom:1px solid #ececf0;padding:3px 7px;vertical-align:middle}
@@ -131,6 +158,9 @@
     .customer,.lists,.bottom{margin-top:6px}
     .customer{margin-bottom:6px}
     .lists,.bottom,.compare{gap:8px}
+    .compare{grid-template-columns:repeat(var(--pcols,2),minmax(0,1fr))}
+    .opt.hidden-opt{display:none}
+    .opt{break-inside:avoid}
     .gifts-wrap{margin-top:6px}
     .sign{margin-top:12px}
     .sign .line{height:26px}
@@ -164,7 +194,7 @@
   <button id="btnLoad">เปิดใบเก่า</button>
   <button id="btnSettings">ตั้งค่ารุ่นรถ / ราคา</button>
   <label class="btn">เปลี่ยนโลโก้<input type="file" id="logoFile" accept="image/*"></label>
-  <label class="btn no-print"><input type="checkbox" id="twoCols" style="display:inline;width:auto" checked> เปรียบเทียบ 2 แบบ</label>
+  <button id="btnAddOpt">+ เพิ่มแบบเปรียบเทียบ</button>
   <button class="primary" id="btnPrint">พิมพ์ / บันทึก PDF</button>
 </div>
 
@@ -260,11 +290,11 @@
   <div class="body">
     <p class="hint">ราคาตั้งต้นอัปเดต ณ <b id="priceVer"></b> (อ้างอิงไฟล์ราคาโชว์รูม City–Avancier และราคาประกาศ) — โปรดตรวจสอบกับประกาศราคาของบริษัทฯ ก่อนใช้งาน — สีที่มีค่าสีเพิ่ม ให้ใส่ "ชื่อสี:ราคา" เช่น <code>ขาวมุก:15000</code> คั่นด้วย ,</p>
     <table id="setTable">
-      <thead><tr><th style="width:18%">รุ่น</th><th style="width:30%">แบบ (Type)</th><th style="width:16%">ราคา (บาท)</th><th>สี</th><th></th></tr></thead>
+      <thead><tr><th style="width:12%">รุ่น</th><th style="width:20%">แบบ (Type)</th><th style="width:11%">ราคา (บาท)</th><th style="width:27%">สี (ชื่อสี:ค่าสี)</th><th>ตารางดอกเบี้ย (ดาวน์%:48/60/72/84[/99])</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
     <button id="addModelRow" style="margin-top:8px">+ เพิ่มแบบรถ</button>
-    <h4 style="margin:16px 0 6px">อัตราดอกเบี้ยตั้งต้น (% ต่อปี)</h4>
+    <p class="hint" style="margin-top:10px">ตารางดอกเบี้ย: เช่น <code>10:3.35/3.75/4.05/4.45; 25:1.69/2.29/2.69/3.25</code> = ดาวน์ 10% และ 25% ขึ้นไป ใส่ตัวที่ 5 สำหรับ 99 งวด ใส่ - ถ้าไม่มีงวดนั้น · โปรแกรมเลือกขั้นตามเงินดาวน์ให้อัตโนมัติ</p><h4 style="margin:16px 0 6px">อัตราดอกเบี้ยตั้งต้น (% ต่อปี) — ใช้กับรุ่นที่ไม่มีตาราง</h4>
     <div style="display:flex;gap:10px" id="defRates"></div>
   </div>
   <div class="foot">
@@ -296,15 +326,17 @@ const DEFAULT_LOGO = `<svg viewBox="160 70 220 160" xmlns="http://www.w3.org/200
   <path fill="#fff" d="M170 77 L190 80 C203 118 222 150 270 150 C318 150 337 118 350 80 L370 77 L346 219 L322 217 C311 196 302 190 270 190 C238 190 229 196 218 217 L194 219 Z"/>
 </svg>`;
 
-const PRICE_VERSION = '2026-12-04 (r3)';   // ราคา/ค่าสี ตามไฟล์ราคาโชว์รูม (City–Avancier)
+const PRICE_VERSION = '2026-12-04 (r4)';   // ราคา/ค่าสี/ดอกเบี้ย ตามไฟล์ราคาโชว์รูม + ประกาศราคา City / Avancier
 // ค่าสี: "ชื่อสี:ค่าสีเพิ่ม" — สีที่ไม่มีค่าสีเพิ่ม ตั้งไว้ 0
 const WH='ขาวแพลทินัม (มุก)', BK='ดำคริสตัล (มุก)', MG='เทาเมทิเออรอยด์ (เมทัลลิก)', LS='เงินลูนาร์ (เมทัลลิก)',
-      RD='แดงอิกไนต์ (เมทัลลิก)', CB='น้ำเงินแคนยอนริเวอร์ (เมทัลลิก)', UG='เทาเออร์เบิร์น (มุก)';
+      RD='แดงอิกไนต์ (เมทัลลิก)', CB='น้ำเงินแคนยอนริเวอร์ (เมทัลลิก)', UG='เทาเออร์เบิน (มุก)';
 const col=(...a)=>a.join(',');
-// City / City HB
-const CITY_S   = col(MG, LS, RD, BK+':6000');
-const CITY_SV  = col(MG, LS, RD, BK+':6000', WH+':10000');
-const CITY_RS  = col(MG, LS, RD, BK+':6000', WH+':10000', UG+':6000');
+// City (ตามประกาศราคา New City / City e:HEV)
+const CITY     = col(MG, LS, BK+':6000', UG+':6000', 'แดงเบลซิ่ง (มุก):6000', WH+':10000');
+const CITY_RSP = col(WH+' (รวมในราคาแล้ว)');
+// City Hatchback (ตามไฟล์ราคาโชว์รูม)
+const CITYH_S  = col(MG, LS, RD, BK+':6000');
+const CITYH_SV = col(MG, LS, RD, BK+':6000', WH+':10000');
 const CITYH_RS = col(MG, LS, RD, BK+':6000', WH+':10000', UG+':10000');
 // HR-V
 const HRV_E    = col(MG, BK+':8000', WH+':12000');
@@ -318,43 +350,88 @@ const CRV      = col(MG, CB, BK+':10000', WH+':14000');
 const WRV_SV   = col(MG, 'เงินสเตลลาร์ / ดำ:6000', WH);
 const WRV_RS   = col(MG, 'เงินสเตลลาร์ / ดำ:6000', 'แดง:10000', WH);
 const ACCORD   = col(WH, MG, BK+':10000');
+// Avancier (ตามประกาศราคา)
+const AVAN     = col(LS, BK+':10000', 'โรสโกลด์ (เมทัลลิก) / หลังคาดำ (ทูโทน):10000', 'โรสโกลด์ (เมทัลลิก) / หลังคาดำ + ภายในเทาอ่อน:20000',
+                     UG+' / หลังคาดำ (ทูโทน):18000', WH+' / หลังคาดำ (ทูโทน):22000');
+
+// ตารางดอกเบี้ย (Flat %/ปี) — "ดาวน์%:48/60/72/84[/99]" คั่นแต่ละขั้นด้วย ;  (ใช้ - ถ้าไม่มีงวดนั้น)
+const R_CITY  = '10:3.35/3.75/4.05/4.45; 15:2.85/3.05/3.45/3.95; 20:2.25/2.45/2.85/3.45; 25:1.69/2.29/2.69/3.25';
+const R_HRV_E = '10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.89/2.59; 25:0/0.79/1.49/2.19';
+const R_HRV_EL= '10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/0.79/1.49/2.19; 25:0/0.79/1.49/2.19';
+const R_HRV_RS= '10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.88/2.59; 25:0/0.79/1.49/2.19';
+const R_CIVIC = '10:3.19/3.59/3.69/4.59; 15:2.59/2.69/3.09/3.49; 20:2.19/2.29/2.59/3.09; 25:1.89/2.19/2.49/2.69';
+const R_CRV   = '10:3.09/3.59/3.69/4.19; 15:2.49/2.69/3.09/3.49; 20:1.89/2.29/2.59/2.99; 25:0.99/1.99/2.45/2.69';
+const R_WRV   = '10:1.39/2.19/2.99/3.49; 15:1.09/1.59/2.19/2.99; 20:0.39/0.99/1.69/2.39; 25:0/0.59/1.29/1.99';
+const R_AVAN  = '20:2.29/2.39/2.69/3.09/3.49; 25:1.99/2.29/2.59/2.79/3.29; 30:1.85/2.15/2.45/2.65/-';
+const R_EN2   = '10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
+
 const DEFAULT_MODELS = [
-  {model:'City', type:'S', price:599000, colors:CITY_S},
-  {model:'City', type:'e:HEV V', price:649000, colors:CITY_S},
-  {model:'City', type:'e:HEV SV', price:719000, colors:CITY_SV},
-  {model:'City', type:'e:HEV RS', price:769000, colors:CITY_RS},
-  {model:'City Hatchback', type:'S', price:599000, colors:CITY_S},
-  {model:'City Hatchback', type:'e:HEV V', price:659000, colors:CITY_S},
-  {model:'City Hatchback', type:'e:HEV SV', price:729000, colors:CITY_SV},
-  {model:'City Hatchback', type:'e:HEV RS', price:779000, colors:CITYH_RS},
-  {model:'HR-V', type:'e:HEV E', price:959000, colors:HRV_E},
-  {model:'HR-V', type:'e:HEV EL', price:1089000, colors:HRV_EL},
-  {model:'HR-V', type:'e:HEV RS', price:1189000, colors:HRV_EL},
-  {model:'Civic', type:'e:HEV EL', price:949000, colors:CIVIC},
-  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:CIVIC},
-  {model:'Civic', type:'e:HEV RS', price:1259000, colors:CIVIC_RS},
-  {model:'Civic Type R', type:'Type R', price:3990000, colors:col('ขาวแชมเปียนชิป', BK, 'แดงเรซซิ่ง', 'น้ำเงินโซนิค (มุก)')},
-  {model:'CR-V', type:'2.0 e:HEV E (2WD 5 ที่นั่ง)', price:1409000, colors:CRV},
-  {model:'CR-V', type:'2.0 e:HEV ES (2WD 5 ที่นั่ง)', price:1559000, colors:CRV},
-  {model:'CR-V', type:'2.0 e:HEV HuNT (2WD 5 ที่นั่ง)', price:1609000, colors:CRV},
-  {model:'CR-V', type:'2.0 e:HEV RS (2WD 5 ที่นั่ง)', price:1669000, colors:CRV},
-  {model:'CR-V', type:'2.0 e:HEV RS (4WD 5 ที่นั่ง)', price:1749000, colors:CRV},
-  {model:'CR-V', type:'e:HEV HRC TrailSport', price:1799000, colors:col(UG)},
-  {model:'Accord', type:'e:HEV E', price:1479000, colors:ACCORD},
-  {model:'Accord', type:'e:HEV EL', price:1629000, colors:ACCORD},
-  {model:'Accord', type:'e:HEV RS', price:1764000, colors:ACCORD},
-  {model:'Avancier', type:'RS 4WD', price:1889000, colors:col(WH, MG, BK, 'โรสโกลด์ (เมทัลลิก) หลังคาดำ:10000')},
-  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:col(WH, 'ดำทไวไลต์มิสต์ (มุก):10000')},
-  {model:'e:N1', type:'EV', price:1199000, colors:col(MG, BK, WH+':4000')},
-  {model:'e:N2', type:'EV', price:1429000, colors:col(MG, BK, 'ขาวไดมอนด์ดัสต์ (มุก):4000')},
-  {model:'Super-ONE', type:'EV', price:990000, colors:col('เทาลูมินัส หลังคาดำ (ทูโทน)')},
-  {model:'WR-V', type:'SV', price:799000, colors:WRV_SV},
-  {model:'WR-V', type:'RS', price:869000, colors:WRV_RS},
-  {model:'BR-V', type:'E', price:915000, colors:col(WH, MG, LS, BK)},
-  {model:'BR-V', type:'EL', price:973000, colors:col(WH, MG, LS, BK)},
+  {model:'City', type:'S', price:599000, colors:CITY, rates:R_CITY},
+  {model:'City', type:'e:HEV V', price:649000, colors:CITY, rates:R_CITY},
+  {model:'City', type:'e:HEV SV (ภายในสีดำ)', price:719000, colors:CITY, rates:R_CITY},
+  {model:'City', type:'e:HEV SV (ภายในสีเทาแพลทินัม)', price:719000, colors:CITY, rates:R_CITY},
+  {model:'City', type:'e:HEV RS (ภายในสีดำ)', price:769000, colors:CITY, rates:R_CITY},
+  {model:'City', type:'e:HEV RS (ภายในสีเทาแพลทินัม) ใหม่', price:779000, colors:CITY_RSP, rates:R_CITY},
+  {model:'City Hatchback', type:'S', price:599000, colors:CITYH_S, rates:R_CITY},
+  {model:'City Hatchback', type:'e:HEV V', price:659000, colors:CITYH_S, rates:R_CITY},
+  {model:'City Hatchback', type:'e:HEV SV', price:729000, colors:CITYH_SV, rates:R_CITY},
+  {model:'City Hatchback', type:'e:HEV RS', price:779000, colors:CITYH_RS, rates:R_CITY},
+  {model:'HR-V', type:'e:HEV E', price:959000, colors:HRV_E, rates:R_HRV_E},
+  {model:'HR-V', type:'e:HEV EL', price:1089000, colors:HRV_EL, rates:R_HRV_EL},
+  {model:'HR-V', type:'e:HEV RS', price:1189000, colors:HRV_EL, rates:R_HRV_RS},
+  {model:'Civic', type:'e:HEV EL', price:949000, colors:CIVIC, rates:R_CIVIC},
+  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:CIVIC, rates:R_HRV_E},
+  {model:'Civic', type:'e:HEV RS', price:1259000, colors:CIVIC_RS, rates:R_HRV_E},
+  {model:'Civic Type R', type:'Type R', price:3990000, colors:col('ขาวแชมเปียนชิป', BK, 'แดงเรซซิ่ง', 'น้ำเงินโซนิค (มุก)'), rates:''},
+  {model:'CR-V', type:'2.0 e:HEV E (2WD 5 ที่นั่ง)', price:1409000, colors:CRV, rates:R_CRV},
+  {model:'CR-V', type:'2.0 e:HEV ES (2WD 5 ที่นั่ง)', price:1559000, colors:CRV, rates:R_CRV},
+  {model:'CR-V', type:'2.0 e:HEV HuNT (2WD 5 ที่นั่ง)', price:1609000, colors:CRV, rates:R_CRV},
+  {model:'CR-V', type:'2.0 e:HEV RS (2WD 5 ที่นั่ง)', price:1669000, colors:CRV, rates:R_CRV},
+  {model:'CR-V', type:'2.0 e:HEV RS (4WD 5 ที่นั่ง)', price:1749000, colors:CRV, rates:R_CRV},
+  {model:'CR-V', type:'e:HEV HRC TrailSport', price:1799000, colors:col(UG), rates:''},
+  {model:'Accord', type:'e:HEV E', price:1479000, colors:ACCORD, rates:''},
+  {model:'Accord', type:'e:HEV EL', price:1629000, colors:ACCORD, rates:''},
+  {model:'Accord', type:'e:HEV RS', price:1764000, colors:ACCORD, rates:''},
+  {model:'Avancier', type:'RS 4WD', price:1889000, colors:AVAN, rates:R_AVAN},
+  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:col(WH, 'ดำทไวไลต์มิสต์ (มุก):10000'), rates:''},
+  {model:'e:N1', type:'EV', price:1199000, colors:col(MG, BK, WH+':4000'), rates:''},
+  {model:'e:N2', type:'EV', price:1429000, colors:col(MG, BK, 'ขาวไดมอนด์ดัสต์ (มุก):4000'), rates:R_EN2},
+  {model:'Super-ONE', type:'EV', price:990000, colors:col('เทาลูมินัส หลังคาดำ (ทูโทน)'), rates:''},
+  {model:'WR-V', type:'SV', price:799000, colors:WRV_SV, rates:R_WRV},
+  {model:'WR-V', type:'RS', price:869000, colors:WRV_RS, rates:R_WRV},
+  {model:'BR-V', type:'E', price:915000, colors:col(WH, MG, LS, BK), rates:''},
+  {model:'BR-V', type:'EL', price:973000, colors:col(WH, MG, LS, BK), rates:''},
 ];
-const TERMS = [48,60,72,84];
+const TERMS = [48,60,72,84,99];
 const DEFAULT_RATES = {48:0.80, 60:1.25, 72:1.60, 84:1.99};
+
+/* ===== Double Smile Plan (DSP) — ตาม DSP Calculator (Version 26.06.2026) ===== */
+const CUST_TYPES = ['ลูกค้าทั่วไป','ลูกค้า Honda Loyalty','ลูกค้า You are the one','ลูกค้ากลุ่ม 1st Jobber'];
+const DSP_TERMS = [48,60,84];
+const DSP_EXT = {48:[12,24,36,0], 60:[12,24,36,0], 84:[12,24,0]};
+const DSP_EXT_DEF = {48:36, 60:36, 84:24};
+const DSP_BASE = {48:4.65, 60:4.95, 84:4.85};
+function dspModel(model){
+  const m=model.toLowerCase();
+  if(m.startsWith('city'))         return {g:'city', rv:{48:45,60:40,84:25}, ex:3.55};
+  if(m==='wr-v'||m==='br-v')       return {g:'wrv',  rv:{48:40,60:35,84:20}, ex:3.55};
+  if(m==='step wgn')               return {g:'step', rv:{48:50,60:45,84:30}, ex:3.19};
+  if(m==='e:n1'||m==='e:n2')       return {g:m,      rv:{48:null,60:35,84:null}, ex:3.19};
+  if(['civic','hr-v','accord','cr-v'].includes(m)) return {g:m, rv:{48:40,60:35,84:20}, ex:3.19};
+  return null;   // ไม่มีในตาราง DSP (เช่น Avancier, Type R, Super-ONE)
+}
+function dspDiscount(g,cust){
+  if(cust===CUST_TYPES[1]) return (g==='cr-v'||g==='e:n1'||g==='step')?0.30:0.15;
+  if(g==='city' && cust===CUST_TYPES[2]) return 0.15;
+  if(g==='city' && cust===CUST_TYPES[3]) return 0.10;
+  return 0;
+}
+function dspDefaults(o){
+  const d=dspModel(o.model); if(!d) return null;
+  const disc=dspDiscount(d.g,o.dsp.cust), rate={}, rv={};
+  DSP_TERMS.forEach(t=>{ rv[t]=d.rv[t]; rate[t]= d.rv[t]==null? null : +(DSP_BASE[t]-disc).toFixed(2); });
+  return {rate,rv,ex:d.ex};
+}
 
 const LIST_VERSION = '2026-12-b';
 const on = arr=>arr.map(t=>({t,on:true}));
@@ -391,11 +468,38 @@ let logo = localStorage.getItem('hq_logo') || '';
 function parseColors(s){return String(s).split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,p]=x.split(':');return {name:n.trim(),extra:num(p)}})}
 const modelNames = ()=>[...new Set(models.map(m=>m.model))];
 
+/* ================= Rate tables ================= */
+function parseRateTable(str){
+  const out=[];
+  String(str||'').split(';').forEach(seg=>{
+    const [d,v]=seg.split(':'); if(v===undefined) return;
+    const vals=v.split('/').map(x=>x.trim()); const row={};
+    TERMS.forEach((t,i)=>{ if(vals[i]!==undefined && vals[i]!=='' && vals[i]!=='-') row[t]=num(vals[i]); });
+    out.push({down:num(d),row});
+  });
+  return out.sort((a,b)=>a.down-b.down);
+}
+const curModel = o => models.find(m=>m.model===o.model&&m.type===o.type);
+function tableRates(o, downPct){
+  const tbl=parseRateTable(curModel(o)?.rates);
+  if(!tbl.length) return {tier:null, row:{...defRates}, below:false};
+  let pick=tbl[0];
+  tbl.forEach(t=>{ if(downPct+1e-6>=t.down) pick=t; });
+  return {tier:pick.down, row:pick.row, below: downPct+1e-6<tbl[0].down};
+}
+
 /* ================= State ================= */
+function normOpt(o){
+  o.show ??= true; o.rateAuto ??= true;
+  o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
+  o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
+  return o;
+}
 function blankOpt(model){
   const m = models.find(x=>x.model===model) || models[0];
-  return {model:m.model,type:m.type,color:parseColors(m.colors)[0]?.name||'',colorExtra:parseColors(m.colors)[0]?.extra||0,
-          price:m.price,priceManual:false,downMode:'pct',downPct:25,downAmt:0,financeAdj:0,rates:clone(defRates)};
+  const c = parseColors(m.colors)[0];
+  return normOpt({model:m.model,type:m.type,color:c?.name||'',colorExtra:c?.extra||0,
+          price:m.price,downMode:'pct',downPct:25,downAmt:0,financeAdj:0,rates:{}});
 }
 let state;
 function newState(){
@@ -407,78 +511,157 @@ function newState(){
     dealerName:$('#dealerName').value, dealerAddr:$('#dealerAddr').value,
     saleName:$('#saleName').value, salePhone:'', saleLine:'',
     remark:$('#remark').value,
-    twoCols:true, costFrom:0,
-    opts:[blankOpt(names.includes('CR-V')?'CR-V':names[0]), blankOpt(names.includes('HR-V')?'HR-V':names[1]||names[0])],
+    costFrom:0,
+    opts:[blankOpt(names.includes('City')?'City':names[0]), blankOpt(names.includes('HR-V')?'HR-V':names[1]||names[0])],
     lists:clone(DEFAULT_LISTS), listVer:LIST_VERSION,
     cost:{ins:'',reg:'',acc:'',bg:'',disc:'',book:'5,000'}
   };
 }
 
 /* ================= Calculation ================= */
-function calc(o){
+function base(o){
   const total = o.price + (o.colorExtra||0);
   const down = o.downMode==='pct' ? total*o.downPct/100 : o.downAmt;
   const finance = Math.max(0,total - down + (o.financeAdj||0));
-  const rows = TERMS.map(m=>{
+  const downPct = total? down/total*100 : 0;
+  return {total,down,finance,downPct};
+}
+function syncRates(o){           // เติมดอกเบี้ยตามตาราง (ถ้ายังไม่ได้แก้เอง)
+  const b=base(o), t=tableRates(o,b.downPct);
+  o._tier=t; if(o.rateAuto){ o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=t.row[m]; }); }
+  const d=dspDefaults(o);
+  o._dspOk=!!d;
+  if(d && o.dsp.auto){ o.dsp.rate=d.rate; o.dsp.rv=d.rv; o.dsp.ex=d.ex; }
+}
+function calc(o){
+  const b=base(o);
+  const rows = TERMS.filter(m=>o.rates[m]!==undefined && o.rates[m]!=='' ).map(m=>{
     const y=m/12, r=num(o.rates[m]);
-    const interest = finance*r/100*y;
-    return {m,y,r,interest,inst:Math.ceil((finance+interest)/m)};
+    const interest = b.finance*r/100*y;
+    return {m,y,r,interest,inst:Math.ceil((b.finance+interest)/m)};
   });
-  return {total,down,finance,rows};
+  return {...b,rows};
+}
+function calcDSP(o){
+  const b=base(o), out={};
+  DSP_TERMS.forEach(n=>{
+    const r=o.dsp.rate[n], rvp=o.dsp.rv[n];
+    if(r==null||rvp==null||r===''||rvp===''||(n===84&&b.downPct<10-1e-6)){ out[n]=null; return; }
+    const int1=b.finance*num(r)/100*(n/12);
+    const rv=b.total*num(rvp)/100;
+    const inst1=Math.floor((int1+b.finance-rv)/n);
+    const ext=+o.dsp.ext[n]||0;
+    let inst2=null,int2=0;
+    if(ext){ const i2=rv*num(o.dsp.ex)/100*(ext/12); inst2=Math.floor((i2+rv)/ext); int2=inst2*ext-rv; }
+    const intTot=(inst1*n-b.finance+rv)+int2;
+    out[n]={r:num(r),rvp:num(rvp),rv:Math.round(rv),inst1,ext,inst2,int1:inst1*n-b.finance+rv,int2,intTot,grand:b.total+intTot};
+  });
+  return out;
 }
 
 /* ================= Render: options ================= */
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function optHTML(i){
   const o=state.opts[i];
   const types = models.filter(m=>m.model===o.model);
-  const cur = models.find(m=>m.model===o.model&&m.type===o.type);
+  const cur = curModel(o);
   const colors = parseColors(cur?cur.colors:'');
-  return `<div class="opt" data-i="${i}">
-   <div class="sec-title"><span>แบบที่ ${i+1} <span class="tag">· ${o.model} ${o.type}</span></span></div>
+  const terms = TERMS.filter(m=>o.rates[m]!==undefined);
+  return `<div class="opt ${o.show?'':'hidden-opt'}" data-i="${i}">
+   <div class="sec-title"><span><label class="pick no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-f="show" ${o.show?'checked':''}></label>
+     แบบที่ ${i+1} <span class="tag"></span></span>
+     <span class="no-print"><button class="add" data-act="dup" title="คัดลอกแบบนี้">⧉</button>${state.opts.length>1?` <button class="add" data-act="del" title="ลบแบบนี้">✕</button>`:''}</span></div>
    <div class="box"><table>
-    <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().map(n=>`<option ${n===o.model?'selected':''}>${n}</option>`).join('')}</select></td></tr>
-    <tr><td class="k">แบบ / Type</td><td colspan="2"><select data-f="type">${types.map(t=>`<option ${t.type===o.type?'selected':''}>${t.type}</option>`).join('')}</select></td></tr>
-    <tr><td class="k">สี / Colour</td><td colspan="2"><select data-f="color">${colors.map(c=>`<option value="${c.name}" ${c.name===o.color?'selected':''}>${c.name}${c.extra?` (+${fmt(c.extra)})`:''}</option>`).join('')}</select></td></tr>
+    <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().map(n=>`<option ${n===o.model?'selected':''}>${esc(n)}</option>`).join('')}</select></td></tr>
+    <tr><td class="k">แบบ / Type</td><td colspan="2"><select data-f="type">${types.map(t=>`<option ${t.type===o.type?'selected':''}>${esc(t.type)}</option>`).join('')}</select></td></tr>
+    <tr><td class="k">สี / Colour</td><td colspan="2"><select data-f="color">${colors.map(c=>`<option value="${esc(c.name)}" ${c.name===o.color?'selected':''}>${esc(c.name)}${c.extra?` (+${fmt(c.extra)})`:''}</option>`).join('')}</select></td></tr>
     <tr><td class="k">ราคารถยนต์</td><td><input class="num money" data-f="price" value="${fmt(o.price)}"></td><td class="u">บาท</td></tr>
     <tr><td class="k">ค่าสี</td><td><input class="num money" data-f="colorExtra" value="${fmt(o.colorExtra)}"></td><td class="u">บาท</td></tr>
     <tr class="price"><td class="k">ราคารวม</td><td class="num" data-o="total"></td><td class="u">บาท</td></tr>
-    <tr><td class="k"><div class="downwrap">เงินดาวน์ <input class="num pct" data-f="downPct" value="${o.downMode==='pct'?o.downPct:''}" placeholder="%">%</div></td>
+    <tr><td class="k"><div class="downwrap">เงินดาวน์ <input class="num pct" data-f="downPct" value="" placeholder="%">%</div></td>
         <td><input class="num money" data-f="downAmt" value=""></td><td class="u">บาท</td></tr>
     <tr><td class="k">บวก/ลด ยอดจัด <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="financeAdj" value="${o.financeAdj?fmt(o.financeAdj):''}" placeholder="0"></td><td class="u">บาท</td></tr>
     <tr class="finance"><td class="k" style="color:inherit">ยอดจัดไฟแนนซ์</td><td class="num" data-o="finance"></td><td class="u">บาท</td></tr>
    </table>
    <table class="ins">
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
-    ${TERMS.map(m=>`<tr data-m="${m}"><td>ผ่อน ${m/12} ปี / ${m} งวด<div class="int" data-o="int${m}"></div></td>
+    ${terms.map(m=>`<tr data-m="${m}"><td>${m} งวด <span class="yr">(${+(m/12).toFixed(2)} ปี)</span><div class="int" data-o="int${m}"></div></td>
       <td class="num"><input class="num rate" data-rate="${m}" value="${o.rates[m]}"></td>
       <td class="num big" data-o="inst${m}"></td></tr>`).join('')}
-   </table></div></div>`;
+    <tr><td colspan="3" class="tiernote" data-o="tier"></td></tr>
+   </table>
+   <div class="dspbar ${o.dsp.on?'':'no-print'}">
+     ${o._dspOk?`<label><input type="checkbox" data-f="dspOn" ${o.dsp.on?'checked':''}> โปรผ่อนพิเศษ <b>Double Smile Plan (DSP)</b></label>`
+              :`<span class="muted">Double Smile Plan: ไม่มีรุ่นนี้ในตาราง DSP</span>`}
+   </div>
+   ${o.dsp.on&&o._dspOk?dspHTML(o):''}
+   </div></div>`;
+}
+function dspHTML(o){
+  const td=(f)=>DSP_TERMS.map(n=>`<td class="num">${f(n)}</td>`).join('');
+  return `<table class="dsp">
+    <tr><th>DSP</th>${DSP_TERMS.map(n=>`<th>${n/12} ปี</th>`).join('')}</tr>
+    <tr><td class="k">ประเภทลูกค้า</td><td colspan="3"><select data-f="dspCust">${CUST_TYPES.map(c=>`<option ${c===o.dsp.cust?'selected':''}>${c}</option>`).join('')}</select></td></tr>
+    <tr><td class="k">ดอกเบี้ยช่วงแรก %</td>${td(n=>o.dsp.rate[n]==null?'-':`<input class="num rate" data-dsprate="${n}" value="${o.dsp.rate[n]}">`)}</tr>
+    <tr><td class="k">เงินก้อนท้าย (RV) %</td>${td(n=>o.dsp.rv[n]==null?'-':`<input class="num rate" data-dsprv="${n}" value="${o.dsp.rv[n]}">`)}</tr>
+    <tr><td class="k">เงินก้อนท้าย (RV)</td>${td(n=>`<span data-d="rv${n}"></span>`)}</tr>
+    <tr class="hl"><td class="k">ค่างวดช่วงแรก</td>${td(n=>`<span data-d="inst1${n}"></span>`)}</tr>
+    <tr><td class="k">จำนวนงวด</td>${td(n=>n)}</tr>
+    <tr><td class="k">ขยายสัญญา (งวด)</td>${td(n=>`<select data-dspext="${n}">${DSP_EXT[n].map(x=>`<option value="${x}" ${+o.dsp.ext[n]===x?'selected':''}>${x||'ไม่ขยาย'}</option>`).join('')}</select>`)}</tr>
+    <tr><td class="k">ดอกเบี้ยช่วงขยาย %</td><td colspan="3" class="num"><input class="num rate" data-f="dspEx" value="${o.dsp.ex}"> <span class="muted">*ขึ้นกับอัตรา ณ วันต่อสัญญา</span></td></tr>
+    <tr class="hl"><td class="k">ค่างวดช่วงขยาย</td>${td(n=>`<span data-d="inst2${n}"></span>`)}</tr>
+    <tr><td class="k">ดอกเบี้ยตลอดสัญญา</td>${td(n=>`<span data-d="int${n}"></span>`)}</tr>
+  </table>
+  <div class="dspnote no-print">${o.dsp.auto?'ใช้อัตราตามตาราง DSP':'<a href="#" data-act="dspReset">↺ กลับไปใช้อัตราตามตาราง DSP</a>'} · DSP 7 ปี ต้องดาวน์ ≥ 10%</div>`;
 }
 function renderOpts(){
-  const c=$('#compare'); const n=state.twoCols?2:1;
-  c.className='compare'+(n===1?' single':'');
-  c.innerHTML=[...Array(n).keys()].map(optHTML).join('');
-  $('#costFrom').style.display = n===2?'':'none';
-  if(n===1) state.costFrom=0;
+  const c=$('#compare');
+  state.opts.forEach(syncRates);
+  const n=state.opts.length, shown=state.opts.filter(o=>o.show).length||1;
+  c.style.setProperty('--cols', Math.min(n,3));
+  c.style.setProperty('--pcols', Math.min(shown,3));
+  c.classList.toggle('c3', n>=3);
+  c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
+  const sel=$('#costFrom');
+  if(state.costFrom>=n) state.costFrom=0;
+  sel.innerHTML=state.opts.map((o,i)=>`<option value="${i}" ${i===state.costFrom?'selected':''}>อิงแบบที่ ${i+1}</option>`).join('');
+  sel.style.display = n>1?'':'none';
   update();
 }
 function update(){
   document.querySelectorAll('.opt').forEach(el=>{
-    const i=+el.dataset.i, o=state.opts[i], r=calc(o);
+    const i=+el.dataset.i, o=state.opts[i]; syncRates(o); const r=calc(o);
     el.querySelector('[data-o=total]').textContent=fmt(r.total);
     el.querySelector('[data-o=finance]').textContent=fmt(r.finance);
     const dA=el.querySelector('[data-f=downAmt]'), dP=el.querySelector('[data-f=downPct]');
     if(document.activeElement!==dA) dA.value=fmt(r.down);
-    if(document.activeElement!==dP) dP.value = r.total? +(r.down/r.total*100).toFixed(2):0;
+    if(document.activeElement!==dP) dP.value = +r.downPct.toFixed(2);
+    // rate inputs follow table unless edited
+    el.querySelectorAll('[data-rate]').forEach(inp=>{ if(document.activeElement!==inp) inp.value=o.rates[inp.dataset.rate]??''; inp.classList.toggle('edited',!o.rateAuto); });
     r.rows.forEach(x=>{
-      el.querySelector(`[data-o=inst${x.m}]`).textContent=fmt(x.inst);
+      const a=el.querySelector(`[data-o=inst${x.m}]`); if(!a) return;
+      a.textContent=fmt(x.inst);
       el.querySelector(`[data-o=int${x.m}]`).textContent=`ดอกเบี้ยรวม ${fmt(x.interest)} บ.`;
     });
+    const t=o._tier, tn=el.querySelector('[data-o=tier]');
+    tn.innerHTML = (t.tier==null? 'ดอกเบี้ยตั้งต้น (ไม่มีตารางของรุ่นนี้ — แก้ได้)' :
+        `อัตราตามตาราง ดาวน์ ${t.tier}%`+(t.below?` <b>(ดาวน์ต่ำกว่าตาราง)</b>`:''))
+      + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>');
     el.querySelector('.tag').textContent='· '+o.model+' '+o.type;
+    if(o.dsp.on && o._dspOk){
+      const d=calcDSP(o);
+      DSP_TERMS.forEach(n=>{
+        const x=d[n], set=(k,v)=>{const e=el.querySelector(`[data-d=${k}${n}]`); if(e) e.textContent=v;};
+        if(!x){ ['rv','inst1','inst2','int'].forEach(k=>set(k,'-')); return; }
+        set('rv',fmt(x.rv)); set('inst1',fmt(x.inst1)); set('inst2',x.inst2==null?'-':fmt(x.inst2)); set('int',fmt(x.intTot));
+      });
+      el.querySelectorAll('[data-dsprate],[data-dsprv]').forEach(inp=>{ if(document.activeElement!==inp){ const k=inp.dataset.dsprate?['rate',inp.dataset.dsprate]:['rv',inp.dataset.dsprv]; inp.value=o.dsp[k[0]][k[1]]??''; } });
+      const ex=el.querySelector('[data-f=dspEx]'); if(ex&&document.activeElement!==ex) ex.value=o.dsp.ex;
+    }
   });
   // delivery-day cost
   const src = state.opts[state.costFrom]||state.opts[0];
-  const d = calc(src).down;
+  const d = base(src).down;
   $('#c_down').value=fmt(d);
   const c=state.cost;
   const total = d+num(c.ins)+num(c.reg)+num(c.acc)+num(c.bg)-num(c.disc)-num(c.book);
@@ -487,29 +670,54 @@ function update(){
 }
 
 /* ================= Option events ================= */
+function pickColor(o){ const m=curModel(o); const cs=parseColors(m?.colors); const c=cs.find(c=>c.name===o.color)||cs[0]; o.color=c?.name||''; o.colorExtra=c?.extra||0; }
 $('#compare').addEventListener('change',e=>{
   const el=e.target.closest('.opt'); if(!el) return;
-  const o=state.opts[+el.dataset.i], f=e.target.dataset.f;
-  if(f==='model'){ Object.assign(state.opts[+el.dataset.i], {...blankOpt(e.target.value), downMode:o.downMode,downPct:o.downPct,downAmt:o.downAmt,rates:o.rates}); renderOpts(); }
-  else if(f==='type'){ const m=models.find(x=>x.model===o.model&&x.type===e.target.value); o.type=m.type;o.price=m.price; const c=parseColors(m.colors).find(c=>c.name===o.color)||parseColors(m.colors)[0]; o.color=c?.name||'';o.colorExtra=c?.extra||0; renderOpts(); }
-  else if(f==='color'){ const m=models.find(x=>x.model===o.model&&x.type===o.type); const c=parseColors(m.colors).find(c=>c.name===e.target.value); o.color=c.name;o.colorExtra=c.extra; renderOpts(); }
+  const i=+el.dataset.i, o=state.opts[i], f=e.target.dataset.f;
+  if(f==='model'){ const n=blankOpt(e.target.value); Object.assign(o,{model:n.model,type:n.type,price:n.price,rateAuto:true}); o.dsp.auto=true; pickColor(o); renderOpts(); }
+  else if(f==='type'){ const m=models.find(x=>x.model===o.model&&x.type===e.target.value); o.type=m.type;o.price=m.price;o.rateAuto=true; pickColor(o); renderOpts(); }
+  else if(f==='color'){ const c=parseColors(curModel(o).colors).find(c=>c.name===e.target.value); o.color=c.name;o.colorExtra=c.extra; renderOpts(); }
+  else if(f==='show'){ o.show=e.target.checked; renderOpts(); }
+  else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
+  else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
+  else if(e.target.dataset.dspext){ o.dsp.ext[e.target.dataset.dspext]=+e.target.value; update(); }
 });
 $('#compare').addEventListener('input',e=>{
   const el=e.target.closest('.opt'); if(!el) return;
-  const o=state.opts[+el.dataset.i], f=e.target.dataset.f;
-  if(e.target.dataset.rate){ o.rates[e.target.dataset.rate]=e.target.value; }
+  const o=state.opts[+el.dataset.i], f=e.target.dataset.f, ds=e.target.dataset;
+  if(ds.rate){ o.rateAuto=false; o.rates[ds.rate]=e.target.value; }
+  else if(ds.dsprate){ o.dsp.auto=false; o.dsp.rate[ds.dsprate]=e.target.value; }
+  else if(ds.dsprv){ o.dsp.auto=false; o.dsp.rv[ds.dsprv]=e.target.value; }
+  else if(f==='dspEx'){ o.dsp.auto=false; o.dsp.ex=e.target.value; }
   else if(f==='price') o.price=num(e.target.value);
   else if(f==='colorExtra') o.colorExtra=num(e.target.value);
   else if(f==='downPct'){ o.downMode='pct'; o.downPct=num(e.target.value); }
   else if(f==='downAmt'){ o.downMode='amt'; o.downAmt=num(e.target.value); }
   else if(f==='financeAdj') o.financeAdj=num(e.target.value);
+  const before=JSON.stringify(Object.keys(o.rates));
   update();
+  if(JSON.stringify(Object.keys(o.rates))!==before){   // จำนวนงวดเปลี่ยน (เช่น 99 งวด) → วาดใหม่แล้วคืนโฟกัส
+    const i=el.dataset.i, sel=f?`[data-f="${f}"]`:null, pos=e.target.selectionStart;
+    renderOpts();
+    if(sel){ const n=document.querySelector(`.opt[data-i="${i}"] ${sel}`); if(n){ noSelect=true; n.focus(); try{n.setSelectionRange(pos,pos);}catch{} } }
+  }
+  else if(ds.dsprate||ds.dsprv||f==='dspEx'){ const n=el.querySelector('.dspnote'); if(n&&o.dsp.auto===false&&!n.querySelector('a')) n.innerHTML='<a href="#" data-act="dspReset">↺ กลับไปใช้อัตราตามตาราง DSP</a> · DSP 7 ปี ต้องดาวน์ ≥ 10%'; }
 });
+$('#compare').addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]'); if(!a) return; e.preventDefault();
+  const i=+a.closest('.opt').dataset.i, o=state.opts[i];
+  if(a.dataset.act==='del'){ if(confirm('ลบแบบที่ '+(i+1)+'?')){ state.opts.splice(i,1); renderOpts(); } }
+  if(a.dataset.act==='dup'){ state.opts.splice(i+1,0,normOpt(clone(o))); renderOpts(); }
+  if(a.dataset.act==='rateReset'){ o.rateAuto=true; renderOpts(); }
+  if(a.dataset.act==='dspReset'){ o.dsp.auto=true; renderOpts(); }
+});
+$('#btnAddOpt').onclick=()=>{ const last=state.opts[state.opts.length-1]; state.opts.push(normOpt(last?clone(last):blankOpt(modelNames()[0]))); renderOpts(); $('#compare').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'}); };
 // pretty money format on blur
 document.addEventListener('focusout',e=>{
   if(e.target.classList?.contains('money')){ const v=num(e.target.value); e.target.value = v||e.target.dataset.f==='colorExtra'?fmt(v):''; update(); }
 });
-document.addEventListener('focusin',e=>{ if(e.target.matches('input.num:not([readonly])')) setTimeout(()=>e.target.select(),0); });
+let noSelect=false;
+document.addEventListener('focusin',e=>{ if(noSelect){noSelect=false;return;} if(e.target.matches('input.num:not([readonly])')) setTimeout(()=>e.target.select(),0); });
 
 /* ================= Lists ================= */
 function renderList(key){
@@ -552,12 +760,10 @@ const FIELDS=['quoteNo','quoteDate','validDate','custName','custPhone','financeC
 FIELDS.forEach(id=>$('#'+id).addEventListener('input',e=>{state[id]=e.target.value; if(id==='quoteDate'){state.validDate=addDays(e.target.value,30);$('#validDate').value=state.validDate;} update();}));
 ['ins','reg','acc','bg','disc','book'].forEach(k=>$('#c_'+k).addEventListener('input',e=>{state.cost[k]=e.target.value;update();}));
 $('#costFrom').onchange=e=>{state.costFrom=+e.target.value;update();};
-$('#twoCols').onchange=e=>{state.twoCols=e.target.checked;renderOpts();};
 
 function renderAll(){
   FIELDS.forEach(id=>$('#'+id).value=state[id]??'');
   ['ins','reg','acc','bg','disc','book'].forEach(k=>{const v=num(state.cost[k]);$('#c_'+k).value=v?fmt(v):'';});
-  $('#twoCols').checked=state.twoCols; $('#costFrom').value=state.costFrom;
   Object.keys(state.lists).forEach(renderList);
   renderOpts();
 }
@@ -585,7 +791,7 @@ $('#btnLoad').onclick=()=>{
 };
 $('#loadList').onclick=e=>{
   const all=getSaved();
-  if(e.target.dataset.open){state=all[+e.target.dataset.open];renderAll();$('#dlgLoad').close();toast('เปิด '+state.quoteNo);}
+  if(e.target.dataset.open){state=all[+e.target.dataset.open];state.opts.forEach(normOpt);renderAll();$('#dlgLoad').close();toast('เปิด '+state.quoteNo);}
   if(e.target.dataset.delq){all.splice(+e.target.dataset.delq,1);localStorage.setItem('hq_quotes',JSON.stringify(all));$('#btnLoad').onclick();}
 };
 $('#btnNew').onclick=()=>{ if(confirm('เริ่มใบเสนอราคาใหม่?')){ const keep={dealerName:state.dealerName,dealerAddr:state.dealerAddr,saleName:state.saleName,salePhone:state.salePhone,saleLine:state.saleLine,remark:state.remark}; state=newState(); Object.assign(state,keep); renderAll(); } };
@@ -594,21 +800,22 @@ $('#btnPrint').onclick=()=>{ localStorage.setItem('hq_last',JSON.stringify(state
 /* ================= Settings ================= */
 function renderSettings(){
   $('#setTable tbody').innerHTML=models.map((m,i)=>`<tr data-i="${i}">
-    <td><input data-k="model" value="${m.model}"></td><td><input data-k="type" value="${m.type}"></td>
-    <td><input class="num" data-k="price" value="${fmt(m.price)}"></td><td><input data-k="colors" value="${m.colors}"></td>
+    <td><input data-k="model" value="${esc(m.model)}"></td><td><input data-k="type" value="${esc(m.type)}"></td>
+    <td><input class="num" data-k="price" value="${fmt(m.price)}"></td><td><input data-k="colors" value="${esc(m.colors)}"></td><td><input data-k="rates" value="${esc(m.rates||'')}" placeholder="ใช้ดอกเบี้ยตั้งต้น"></td>
     <td><button data-rm="${i}">ลบ</button></td></tr>`).join('');
-  $('#defRates').innerHTML=TERMS.map(t=>`<label>${t} งวด <input class="num" style="width:70px;border:1px solid #ddd" data-dr="${t}" value="${defRates[t]}"></label>`).join('');
+  $('#defRates').innerHTML=TERMS.slice(0,4).map(t=>`<label>${t} งวด <input class="num" style="width:70px;border:1px solid #ddd" data-dr="${t}" value="${defRates[t]}"></label>`).join('');
 }
 $('#btnSettings').onclick=()=>{$('#priceVer').textContent=PRICE_VERSION;renderSettings();$('#dlgSettings').showModal();};
 $('#setTable').onclick=e=>{ if(e.target.dataset.rm){readSettings();models.splice(+e.target.dataset.rm,1);renderSettings();} };
-$('#addModelRow').onclick=()=>{readSettings();models.push({model:'',type:'',price:0,colors:'ขาว'});renderSettings();};
+$('#addModelRow').onclick=()=>{readSettings();models.push({model:'',type:'',price:0,colors:'ขาว',rates:''});renderSettings();};
 function readSettings(){
-  models=[...document.querySelectorAll('#setTable tbody tr')].map(tr=>{const g=k=>tr.querySelector(`[data-k=${k}]`).value;return {model:g('model').trim(),type:g('type').trim(),price:num(g('price')),colors:g('colors')};}).filter(m=>m.model&&m.type);
+  models=[...document.querySelectorAll('#setTable tbody tr')].map(tr=>{const g=k=>tr.querySelector(`[data-k=${k}]`).value;return {model:g('model').trim(),type:g('type').trim(),price:num(g('price')),colors:g('colors'),rates:g('rates').trim()};}).filter(m=>m.model&&m.type);
   document.querySelectorAll('[data-dr]').forEach(x=>defRates[x.dataset.dr]=num(x.value));
 }
 $('#saveModels').onclick=()=>{
   readSettings(); localStorage.setItem('hq_models',JSON.stringify(models)); localStorage.setItem('hq_rates',JSON.stringify(defRates));
   state.opts=state.opts.map(o=>models.some(m=>m.model===o.model&&m.type===o.type)?o:blankOpt(o.model));
+  state.opts.forEach(o=>{o.rateAuto=true;o.dsp.auto=true;});
   $('#dlgSettings').close(); renderOpts(); toast('บันทึกการตั้งค่าแล้ว');
 };
 $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถและดอกเบี้ยเริ่มต้น?')){models=clone(DEFAULT_MODELS);defRates=clone(DEFAULT_RATES);renderSettings();} };
@@ -616,9 +823,10 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 /* ================= Init ================= */
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
+state.opts.forEach(normOpt); delete state.twoCols;
 state.opts = state.opts.map(o=>models.some(m=>m.model===o.model&&m.type===o.type)?o:blankOpt(models.some(m=>m.model===o.model)?o.model:models[0].model));
 if(state.listVer!==LIST_VERSION){ const d=state.lists.docs; state.lists=clone(DEFAULT_LISTS); if(d) state.lists.docs=d; state.listVer=LIST_VERSION; }
-if(priceUpdated) state.opts.forEach(o=>{const m=models.find(x=>x.model===o.model&&x.type===o.type); const c=parseColors(m.colors).find(c=>c.name===o.color)||parseColors(m.colors)[0]; o.price=m.price; o.color=c.name; o.colorExtra=c.extra;});
+if(priceUpdated) state.opts.forEach(o=>{o.rateAuto=true;o.dsp.auto=true;const m=models.find(x=>x.model===o.model&&x.type===o.type); const c=parseColors(m.colors).find(c=>c.name===o.color)||parseColors(m.colors)[0]; o.price=m.price; o.color=c.name; o.colorExtra=c.extra;});
 if(priceUpdated) setTimeout(()=>toast('อัปเดตราคารถล่าสุด ณ '+PRICE_VERSION),400);
 renderAll();
 /* auto-fit to one A4 page when printing */
