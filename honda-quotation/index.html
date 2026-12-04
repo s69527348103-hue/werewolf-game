@@ -64,6 +64,9 @@
   .finchk{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
   .finchk input{width:auto;margin:0;accent-color:var(--ink)}
   .finance.off td{opacity:.45;text-decoration:line-through}
+  .secchk input{width:15px;height:15px;accent-color:#fff;vertical-align:-2px;margin:0 6px 0 0;cursor:pointer}
+  [data-secbox].sec-off>.box,[data-secbox].sec-off>.box~*{opacity:.35}
+  [data-secbox].sec-off .sec-title{opacity:.6}
   .termchk{font-weight:400}
   .ins tr.off td{opacity:.4}
   .ins tr.off .termchk,.ins tr.off .big{text-decoration:line-through}
@@ -194,6 +197,9 @@
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
     .dspbar{display:none}
     .finance.off{display:none}
+    [data-secbox].sec-off{display:none}
+    .lists:has(>.sec-off)>div:not(.sec-off),.bottom:has(>.sec-off)>div:not(.sec-off){grid-column:1/-1}
+    .secchk{display:none}
     .ins tr.off{display:none}
     .finchk input{display:none}
     .dspsec{margin-top:6px}
@@ -265,27 +271,27 @@
   <div class="compare" id="compare"></div>
   <div id="dspArea"></div>
 
-  <div class="gifts-wrap">
-    <div class="sec-title">รายการของแถม
+  <div class="gifts-wrap" data-secbox="gifts">
+    <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="gifts" checked></label>รายการของแถม</span>
       <span><button class="add" data-paste="gifts">วางหลายรายการ</button> <button class="add" data-add="gifts">+ เพิ่ม</button></span></div>
     <div class="box"><ul class="checks cols2" id="gifts"></ul></div>
   </div>
   <div class="lists">
-    <div>
-      <div class="sec-title">รายการอื่นๆ (เพิ่มเติม)
+    <div data-secbox="others">
+      <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="others" checked></label>รายการอื่นๆ (เพิ่มเติม)</span>
         <span><button class="add" data-paste="others">วางหลายรายการ</button> <button class="add" data-add="others">+ เพิ่ม</button></span></div>
       <div class="box"><ul class="checks" id="others"></ul></div>
     </div>
-    <div>
-      <div class="sec-title">สิ่งที่แถมมากับรถอยู่แล้ว
+    <div data-secbox="standard">
+      <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="standard" checked></label>สิ่งที่แถมมากับรถอยู่แล้ว</span>
         <span><button class="add" data-paste="standard">วางหลายรายการ</button> <button class="add" data-add="standard">+ เพิ่ม</button></span></div>
       <div class="box"><ul class="checks" id="standard"></ul></div>
     </div>
   </div>
 
   <div class="bottom">
-    <div>
-      <div class="sec-title">ค่าใช้จ่ายในวันรับรถ
+    <div data-secbox="cost">
+      <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="cost" checked></label>ค่าใช้จ่ายในวันรับรถ</span>
         <select id="costFrom" class="no-print" style="width:auto;color:#fff;background:rgba(255,255,255,.18);font-size:12px">
           <option value="0">อิงแบบที่ 1</option><option value="1">อิงแบบที่ 2</option>
         </select>
@@ -562,7 +568,7 @@ function newState(){
     custName:'',custPhone:'',financeCo:'',
     dealerName:$('#dealerName').value, dealerAddr:$('#dealerAddr').value,
     saleName:$('#saleName').value, salePhone:$('#salePhone').value, saleLine:$('#saleLine').value,
-    remark:$('#remark').value, closing:CLOSING_DEFAULT,
+    remark:$('#remark').value, closing:CLOSING_DEFAULT, sec:{},
     costFrom:0,
     opts:[blankOpt(names.includes('City')?'City':names[0]), blankOpt(names.includes('HR-V')?'HR-V':names[1]||names[0])],
     lists:clone(DEFAULT_LISTS), listVer:LIST_VERSION,
@@ -682,10 +688,6 @@ function dspSection(i){
      <tr><td class="k">อัตราดอกเบี้ยช่วงต่อขยาย (% ต่อปี) *</td>${sp('<input class="num rate" data-f="dspEx" value="'+o.dsp.ex+'">')}</tr>
      <tr><td class="k">ดอกเบี้ยช่วงต่อขยาย (บาท)</td>${td(S('int2'))}</tr>
      <tr class="hl"><td class="k">ค่างวดช่วงต่อขยาย (บาท/เดือน) *</td>${td(S('inst2'))}</tr>
-     ${sub('สรุปตลอดสัญญา')}
-     <tr><td class="k">ดอกเบี้ยตลอดสัญญา (บาท)</td>${td(S('int'))}</tr>
-     <tr><td class="k">ราคารถรวมดอกเบี้ยตลอดสัญญา (บาท)</td>${td(S('grand'))}</tr>
-     <tr class="cmp"><td class="k">เทียบ: ค่างวดผ่อนปกติ งวดเท่ากัน (บาท/เดือน)</td>${td(S('normal'))}</tr>
    </table>
    <div class="dspfoot"><span class="warn" data-d="warn"></span>
      * ค่างวดช่วงต่อขยายสัญญาขึ้นอยู่กับดอกเบี้ยในอนาคต (ตารางดาวน์ 10% ผ่อน 12–36 เดือน) ณ วันทำสัญญาต่อขยาย ·
@@ -853,11 +855,18 @@ FIELDS.forEach(id=>$('#'+id).addEventListener('input',e=>{state[id]=e.target.val
 ['ins','reg','acc','bg','disc','book'].forEach(k=>$('#c_'+k).addEventListener('input',e=>{state.cost[k]=e.target.value;update();}));
 $('#costFrom').onchange=e=>{state.costFrom=+e.target.value;update();};
 
+function applySec(){
+  document.querySelectorAll('[data-secbox]').forEach(el=>{
+    const k=el.dataset.secbox, on=state.sec[k]!==false;
+    el.classList.toggle('sec-off',!on); const c=el.querySelector('[data-sec]'); if(c) c.checked=on;
+  });
+}
+document.addEventListener('change',e=>{ const k=e.target.dataset?.sec; if(k){ state.sec[k]=e.target.checked; applySec(); } });
 function renderAll(){
   FIELDS.forEach(id=>$('#'+id).value=state[id]??'');
   ['ins','reg','acc','bg','disc','book'].forEach(k=>{const v=num(state.cost[k]);$('#c_'+k).value=v?fmt(v):'';});
   Object.keys(state.lists).forEach(renderList);
-  renderOpts();
+  renderOpts(); applySec();
 }
 
 /* ================= Logo ================= */
@@ -886,7 +895,7 @@ $('#loadList').onclick=e=>{
   if(e.target.dataset.open){state=all[+e.target.dataset.open];state.opts.forEach(normOpt);renderAll();$('#dlgLoad').close();toast('เปิด '+state.quoteNo);}
   if(e.target.dataset.delq){all.splice(+e.target.dataset.delq,1);localStorage.setItem('hq_quotes',JSON.stringify(all));$('#btnLoad').onclick();}
 };
-$('#btnNew').onclick=()=>{ if(confirm('เริ่มใบเสนอราคาใหม่?')){ const keep={closing:state.closing,dealerName:state.dealerName,dealerAddr:state.dealerAddr,saleName:state.saleName,salePhone:state.salePhone,saleLine:state.saleLine,remark:state.remark}; state=newState(); Object.assign(state,keep); renderAll(); } };
+$('#btnNew').onclick=()=>{ if(confirm('เริ่มใบเสนอราคาใหม่?')){ const keep={sec:state.sec,closing:state.closing,dealerName:state.dealerName,dealerAddr:state.dealerAddr,saleName:state.saleName,salePhone:state.salePhone,saleLine:state.saleLine,remark:state.remark}; state=newState(); Object.assign(state,keep); renderAll(); } };
 $('#btnPrint').onclick=()=>{ localStorage.setItem('hq_last',JSON.stringify(state)); window.print(); };
 
 /* ================= Settings ================= */
@@ -916,7 +925,7 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
 state.opts.forEach(normOpt); delete state.twoCols;
-state.closing ??= CLOSING_DEFAULT;
+state.closing ??= CLOSING_DEFAULT; state.sec ??= {};
 if(/\.{4,}/.test(state.dealerName||'')) state.dealerName=$('#dealerName').defaultValue;
 if(/\.{4,}/.test(state.dealerAddr||'')) state.dealerAddr=$('#dealerAddr').defaultValue;
 if(state.saleName==='ตั๊ก'&&!state.salePhone&&!state.saleLine){ state.saleName='วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)'; state.salePhone='097-963-1146'; state.saleLine='storyman'; }
