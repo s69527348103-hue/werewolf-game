@@ -266,9 +266,9 @@
       <div class="box"><ul class="checks" id="docs"></ul></div>
       <div class="sec-title" style="margin-top:10px">ติดต่อที่ปรึกษาการขาย</div>
       <div class="box consult">
-        <label>ชื่อ</label><input id="saleName" value="ตั๊ก">
-        <label>โทร</label><input id="salePhone" placeholder="0xx-xxx-xxxx">
-        <label>LINE</label><input id="saleLine" placeholder="@line-id">
+        <label>ชื่อ</label><input id="saleName" value="วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)">
+        <label>โทร</label><input id="salePhone" value="097-963-1146" placeholder="0xx-xxx-xxxx">
+        <label>LINE</label><input id="saleLine" value="storyman" placeholder="@line-id">
       </div>
     </div>
   </div>
@@ -509,7 +509,7 @@ function newState(){
     quoteDate:today(), validDate:addDays(today(),30),
     custName:'',custPhone:'',financeCo:'',
     dealerName:$('#dealerName').value, dealerAddr:$('#dealerAddr').value,
-    saleName:$('#saleName').value, salePhone:'', saleLine:'',
+    saleName:$('#saleName').value, salePhone:$('#salePhone').value, saleLine:$('#saleLine').value,
     remark:$('#remark').value,
     costFrom:0,
     opts:[blankOpt(names.includes('City')?'City':names[0]), blankOpt(names.includes('HR-V')?'HR-V':names[1]||names[0])],
@@ -824,6 +824,7 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
 state.opts.forEach(normOpt); delete state.twoCols;
+if(state.saleName==='ตั๊ก'&&!state.salePhone&&!state.saleLine){ state.saleName='วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)'; state.salePhone='097-963-1146'; state.saleLine='storyman'; }
 state.opts = state.opts.map(o=>models.some(m=>m.model===o.model&&m.type===o.type)?o:blankOpt(models.some(m=>m.model===o.model)?o.model:models[0].model));
 if(state.listVer!==LIST_VERSION){ const d=state.lists.docs; state.lists=clone(DEFAULT_LISTS); if(d) state.lists.docs=d; state.listVer=LIST_VERSION; }
 if(priceUpdated) state.opts.forEach(o=>{o.rateAuto=true;o.dsp.auto=true;const m=models.find(x=>x.model===o.model&&x.type===o.type); const c=parseColors(m.colors).find(c=>c.name===o.color)||parseColors(m.colors)[0]; o.price=m.price; o.color=c.name; o.colorExtra=c.extra;});
