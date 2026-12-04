@@ -231,7 +231,7 @@
     <div class="logo" id="logoBox"></div>
     <div class="dealer">
       <div class="brand">HONDA</div>
-      <input id="dealerName" value="ฮอนด้า ........................ (ชื่อโชว์รูม / ผู้จำหน่ายรถยนต์ฮอนด้า)">
+      <input id="dealerName" value="บริษัท ตากฮอนด้าคาร์ส์ จำกัด">
       <div class="sub"><textarea id="dealerAddr" rows="2">99/55 ถนนสายเอเชีย ตำบลแม่สอด อำเภอแม่สอด จังหวัดตาก 63110
 โทร. 0 5553 1111</textarea></div>
     </div>
@@ -894,6 +894,7 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
 state.opts.forEach(normOpt); delete state.twoCols;
+if(/\.{4,}/.test(state.dealerName||'')) state.dealerName=$('#dealerName').defaultValue;
 if(/\.{4,}/.test(state.dealerAddr||'')) state.dealerAddr=$('#dealerAddr').defaultValue;
 if(state.saleName==='ตั๊ก'&&!state.salePhone&&!state.saleLine){ state.saleName='วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)'; state.salePhone='097-963-1146'; state.saleLine='storyman'; }
 state.opts = state.opts.map(o=>models.some(m=>m.model===o.model&&m.type===o.type)?o:blankOpt(models.some(m=>m.model===o.model)?o.model:models[0].model));
