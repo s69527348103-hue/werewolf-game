@@ -245,7 +245,7 @@
 <dialog id="dlgSettings">
   <header>ตั้งค่ารุ่นรถ / ราคา / สี<span style="cursor:pointer" onclick="dlgSettings.close()">✕</span></header>
   <div class="body">
-    <p class="hint">แก้ไขราคาให้ตรงกับประกาศล่าสุดของโชว์รูม (ราคาตั้งต้นเป็นตัวอย่าง กรุณาตรวจสอบ) — สีที่มีค่าสีเพิ่ม ให้ใส่ "ชื่อสี:ราคา" เช่น <code>ขาวมุก:15000</code> คั่นด้วย ,</p>
+    <p class="hint">ราคาตั้งต้นอัปเดต ณ <b id="priceVer"></b> (อ้างอิงราคาประกาศ/งาน Motor Expo 2026) — โปรดตรวจสอบกับประกาศราคาของบริษัทฯ ก่อนใช้งาน — สีที่มีค่าสีเพิ่ม ให้ใส่ "ชื่อสี:ราคา" เช่น <code>ขาวมุก:15000</code> คั่นด้วย ,</p>
     <table id="setTable">
       <thead><tr><th style="width:18%">รุ่น</th><th style="width:30%">แบบ (Type)</th><th style="width:16%">ราคา (บาท)</th><th>สี</th><th></th></tr></thead>
       <tbody></tbody>
@@ -273,22 +273,43 @@ const DEFAULT_LOGO = `<svg viewBox="160 70 220 160" xmlns="http://www.w3.org/200
   <path fill="#fff" d="M170 77 L190 80 C203 118 222 150 270 150 C318 150 337 118 350 80 L370 77 L346 219 L322 217 C311 196 302 190 270 190 C238 190 229 196 218 217 L194 219 Z"/>
 </svg>`;
 
-const PEARL = 'ขาวมุก:15000';
+const PRICE_VERSION = '2026-12-04';   // อัปเดตราคา ณ วันที่
+const C_STD = 'ขาวแพลทินัมมุก,เทาเออร์เบิร์นมุก,ดำคริสตัลมุก,เงินเมทัลลิก';
 const DEFAULT_MODELS = [
-  {model:'CR-V', type:'2.0 e:HEV E', price:1449000, colors:`${PEARL},เทา,ดำ,เงิน`},
-  {model:'CR-V', type:'2.0 e:HEV EL 4WD', price:1599000, colors:`${PEARL},เทา,ดำ,เงิน,น้ำเงิน`},
-  {model:'CR-V', type:'2.0 e:HEV RS 4WD', price:1741000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'HR-V', type:'e:HEV E', price:999000, colors:`${PEARL},เทา,ดำ,เงิน`},
-  {model:'HR-V', type:'e:HEV RS', price:1179000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'Civic', type:'1.5 Turbo EL+', price:1059000, colors:`${PEARL},เทา,ดำ,น้ำเงิน`},
-  {model:'Civic', type:'e:HEV RS', price:1239000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'City', type:'1.0 Turbo SV', price:619000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'City', type:'e:HEV RS', price:779000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'City Hatchback', type:'1.0 Turbo RS', price:719000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'WR-V', type:'RS', price:899000, colors:`${PEARL},เทา,ดำ,แดง`},
-  {model:'BR-V', type:'EL', price:925000, colors:`${PEARL},เทา,ดำ,เงิน`},
-  {model:'Accord', type:'e:HEV RS', price:1849000, colors:`${PEARL},เทา,ดำ`},
-  {model:'e:N1', type:'EV', price:1599000, colors:`${PEARL},เทา,ดำ`},
+  {model:'City', type:'S', price:599000, colors:C_STD},
+  {model:'City', type:'e:HEV V', price:649000, colors:C_STD},
+  {model:'City', type:'e:HEV SV', price:719000, colors:C_STD},
+  {model:'City', type:'e:HEV RS', price:769000, colors:C_STD+',แดงอิกไนต์เมทัลลิก'},
+  {model:'City Hatchback', type:'S', price:599000, colors:C_STD},
+  {model:'City Hatchback', type:'e:HEV V', price:649000, colors:C_STD},
+  {model:'City Hatchback', type:'e:HEV SV', price:729000, colors:C_STD},
+  {model:'City Hatchback', type:'e:HEV RS', price:779000, colors:C_STD+',แดงอิกไนต์เมทัลลิก'},
+  {model:'WR-V', type:'SV', price:799000, colors:C_STD},
+  {model:'WR-V', type:'RS', price:869000, colors:C_STD},
+  {model:'BR-V', type:'E', price:915000, colors:C_STD},
+  {model:'BR-V', type:'EL', price:973000, colors:C_STD},
+  {model:'HR-V', type:'e:HEV E', price:929000, colors:'เทาเออร์เบิร์นมุก,ขาวแพลทินัมมุก:12000,ดำคริสตัลมุก:8000'},
+  {model:'HR-V', type:'e:HEV EL', price:1099000, colors:'เทาเออร์เบิร์นมุก,ขาวแพลทินัมมุก:12000,ดำคริสตัลมุก:8000'},
+  {model:'HR-V', type:'e:HEV HRC TrailSport', price:1127000, colors:'เทาเออร์เบิร์นมุก,ดำคริสตัลมุก,ขาวแพลทินัมมุก:4000'},
+  {model:'HR-V', type:'e:HEV RS', price:1207000, colors:'เทาเออร์เบิร์นมุก,ดำคริสตัลมุก,ขาวแพลทินัมมุก:4000,โรสโกลด์เมทัลลิก หลังคาดำ:2000'},
+  {model:'Civic', type:'e:HEV EL', price:949000, colors:C_STD},
+  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:C_STD},
+  {model:'Civic', type:'e:HEV RS', price:1259000, colors:C_STD},
+  {model:'Civic Type R', type:'Type R', price:3990000, colors:'ขาวแชมเปียนชิพ,ดำคริสตัลมุก,แดงเรซซิ่ง'},
+  {model:'CR-V', type:'e:HEV E', price:1409000, colors:C_STD},
+  {model:'CR-V', type:'e:HEV ES', price:1559000, colors:C_STD},
+  {model:'CR-V', type:'e:HEV HuNT', price:1609000, colors:C_STD},
+  {model:'CR-V', type:'e:HEV RS', price:1669000, colors:C_STD},
+  {model:'CR-V', type:'e:HEV RS 4WD', price:1739000, colors:C_STD},
+  {model:'CR-V', type:'HRC TrailSport (AWD)', price:1799000, colors:'เทาเออร์เบิร์นมุก'},
+  {model:'Accord', type:'e:HEV E', price:1479000, colors:C_STD},
+  {model:'Accord', type:'e:HEV EL', price:1629000, colors:C_STD},
+  {model:'Accord', type:'e:HEV RS', price:1764000, colors:C_STD},
+  {model:'Avancier', type:'e:HEV (6 ที่นั่ง)', price:1889000, colors:C_STD},
+  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:C_STD},
+  {model:'e:N1', type:'EV', price:1199000, colors:C_STD},
+  {model:'e:N2', type:'EV', price:1429000, colors:C_STD},
+  {model:'Super-ONE', type:'EV', price:990000, colors:C_STD},
 ];
 const TERMS = [48,60,72,84];
 const DEFAULT_RATES = {48:0.80, 60:1.25, 72:1.60, 84:1.99};
@@ -315,7 +336,10 @@ const today = ()=>new Date().toISOString().slice(0,10);
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 
-let models = JSON.parse(localStorage.getItem('hq_models')||'null') || clone(DEFAULT_MODELS);
+let models = clone(DEFAULT_MODELS), priceUpdated=false;
+if(localStorage.getItem('hq_models_ver')===PRICE_VERSION){ models = JSON.parse(localStorage.getItem('hq_models')||'null') || models; }
+else if(localStorage.getItem('hq_models')){ priceUpdated=true; localStorage.setItem('hq_models',JSON.stringify(models)); }
+localStorage.setItem('hq_models_ver',PRICE_VERSION);
 let defRates = JSON.parse(localStorage.getItem('hq_rates')||'null') || clone(DEFAULT_RATES);
 let logo = localStorage.getItem('hq_logo') || '';
 
@@ -512,7 +536,7 @@ function renderSettings(){
     <td><button data-rm="${i}">ลบ</button></td></tr>`).join('');
   $('#defRates').innerHTML=TERMS.map(t=>`<label>${t} งวด <input class="num" style="width:70px;border:1px solid #ddd" data-dr="${t}" value="${defRates[t]}"></label>`).join('');
 }
-$('#btnSettings').onclick=()=>{renderSettings();$('#dlgSettings').showModal();};
+$('#btnSettings').onclick=()=>{$('#priceVer').textContent=PRICE_VERSION;renderSettings();$('#dlgSettings').showModal();};
 $('#setTable').onclick=e=>{ if(e.target.dataset.rm){readSettings();models.splice(+e.target.dataset.rm,1);renderSettings();} };
 $('#addModelRow').onclick=()=>{readSettings();models.push({model:'',type:'',price:0,colors:'ขาว'});renderSettings();};
 function readSettings(){
@@ -529,6 +553,9 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 /* ================= Init ================= */
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
+state.opts = state.opts.map(o=>models.some(m=>m.model===o.model&&m.type===o.type)?o:blankOpt(models.some(m=>m.model===o.model)?o.model:models[0].model));
+if(priceUpdated) state.opts.forEach(o=>{const m=models.find(x=>x.model===o.model&&x.type===o.type); const c=parseColors(m.colors).find(c=>c.name===o.color)||parseColors(m.colors)[0]; o.price=m.price; o.color=c.name; o.colorExtra=c.extra;});
+if(priceUpdated) setTimeout(()=>toast('อัปเดตราคารถล่าสุด ณ '+PRICE_VERSION),400);
 renderAll();
 /* auto-fit to one A4 page when printing */
 function fitPrint(){
