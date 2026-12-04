@@ -9,7 +9,7 @@
 <style>
   :root{
     --red:#111214; --red-dark:#000; --ink:#111214; --muted:#6b6b70; --accent:#8a8d93; --tint:#f3f3f5;
-    --line:#d9d9de; --soft:#f6f6f8; --green:#0a7d3b;
+    --line:#c8c8ce; --soft:#f6f6f8; --green:#0a7d3b;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:'Sarabun',system-ui,sans-serif;color:var(--ink);background:#e9e9ee;font-size:14px}
@@ -24,7 +24,8 @@
   /* ---------- page ---------- */
   .page{width:210mm;min-height:297mm;margin:18px auto;background:#fff;padding:12mm 12mm 10mm;box-shadow:0 4px 24px rgba(0,0,0,.12);position:relative}
   
-  header.doc{display:flex;align-items:center;gap:18px;background:#0b0b0c;color:#fff;margin:-12mm -12mm 0;padding:9mm 12mm 7mm}
+  header.doc{display:flex;align-items:center;gap:18px;background:#0b0b0c;color:#fff;margin:-12mm -12mm 0;padding:9mm 12mm 7mm;border-bottom:3px solid #8a8d93;box-shadow:0 1px 0 #0b0b0c,0 4px 0 #fff,0 5px 0 #c8c8ce}
+  .page{border-top:0}
   header.doc input{color:#fff}
   header.doc input:focus{background:#1d1d20}
   header.doc input[type=date]{color-scheme:dark}
@@ -36,7 +37,7 @@
   header.doc textarea{color:#a9abb0}
   .dealer .brand{font-size:10px;letter-spacing:5px;color:#a9abb0;font-weight:600}
   .docmeta{text-align:right;min-width:190px}
-  .docmeta h1{margin:0;font-size:20px;color:#fff;letter-spacing:.3px}
+  .docmeta h1{margin:0;font-size:24px;color:#fff;letter-spacing:.5px;line-height:1.1}
   .docmeta .en{font-size:11px;color:#a9abb0;letter-spacing:2px;margin-bottom:4px}
   .docmeta .row{display:flex;justify-content:flex-end;gap:6px;font-size:12px;color:#a9abb0}
   .docmeta .row input{width:110px;text-align:right}
@@ -47,9 +48,9 @@
   select{cursor:pointer;-webkit-appearance:none;appearance:none}
   .num{text-align:right;font-variant-numeric:tabular-nums}
 
-  .sec-title{background:var(--ink);color:#fff;font-weight:700;padding:4px 10px;font-size:13.5px;border-radius:2px 2px 0 0;letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center}
+  .sec-title{background:var(--ink);color:#fff;font-weight:700;padding:4px 10px;font-size:13.5px;border-radius:0;letter-spacing:.3px;border-left:4px solid #8a8d93;display:flex;justify-content:space-between;align-items:center}
   .sec-title .add{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:4px;padding:0 8px;cursor:pointer;font:inherit;font-size:12px}
-  .box{border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px}
+  .box{border:1px solid var(--line);border-top:0;border-radius:0}
   .customer{margin-top:12px!important;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:0;margin:10px 0}
   .customer>div{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);margin-left:-1px}
   .customer label{white-space:nowrap;color:var(--muted);font-size:12.5px}
@@ -149,6 +150,15 @@
 
   .sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px;text-align:center;font-size:13px}
   .sign .line{border-bottom:1px dotted #888;height:34px;margin-bottom:4px}
+  .closing{margin-top:12px;text-align:center}
+  .closing .orn{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .closing .orn span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#8a8d93)}
+  .closing .orn span:last-child{background:linear-gradient(270deg,transparent,#8a8d93)}
+  .closing .orn i{font-style:normal;color:#8a8d93;font-size:9px}
+  .closing textarea{text-align:center;font-size:14.5px;font-weight:600;line-height:1.5;resize:none;overflow:hidden;color:var(--ink)}
+  .docfoot{margin:14px -12mm -10mm;padding:6px 12mm;background:#0b0b0c;color:#a9abb0;font-size:10.5px;display:flex;justify-content:space-between;gap:12px}
+  .docfoot span:first-child{color:#fff}
+  .sign b{font-weight:700}
   .note{margin-top:10px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
   .note textarea{resize:vertical;min-height:34px}
   .consult{padding:6px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
@@ -190,7 +200,9 @@
     table.dsp2 td{padding:1px 6px;font-size:11.5px}
     table.dsp2 input.rate{background:transparent}
     .gifts-wrap{margin-top:6px}
-    .sign{margin-top:12px}
+    .sign{margin-top:8px}
+    .closing{margin-top:8px}
+    .docfoot{margin:10px -10mm -6mm;padding:5px 10mm}
     .sign .line{height:26px}
     .note textarea{min-height:0;height:auto;overflow:hidden}
     ::placeholder{color:transparent}
@@ -308,10 +320,17 @@
     <textarea id="remark" rows="2">ราคาและเงื่อนไขอาจเปลี่ยนแปลงตามประกาศของบริษัทฯ และผลการพิจารณาของสถาบันการเงิน • ค่างวดคำนวณแบบดอกเบี้ยคงที่ (Flat Rate) • ใบเสนอราคานี้ไม่ใช่ใบเสร็จรับเงิน</textarea>
   </div>
 
-  <div class="sign">
-    <div><div class="line"></div>ลูกค้า<br>วันที่ ......../......../........</div>
-    <div><div class="line"></div>ที่ปรึกษาการขาย<br>วันที่ ......../......../........</div>
+  <div class="closing">
+    <div class="orn"><span></span><i>◆</i><span></span></div>
+    <textarea id="closing" rows="2"></textarea>
   </div>
+
+  <div class="sign">
+    <div><div class="line"></div><b>ลูกค้า / ผู้สั่งซื้อ</b><br>( ................................................ )<br>วันที่ ......../......../........</div>
+    <div><div class="line"></div><b>ที่ปรึกษาการขาย / ผู้เสนอราคา</b><br>( <span id="sigSale"></span> )<br>วันที่ ......../......../........</div>
+  </div>
+
+  <footer class="docfoot"><span id="ftName"></span><span>เอกสารฉบับนี้จัดทำโดยระบบใบเสนอราคา · ไม่ใช่ใบเสร็จรับเงิน</span></footer>
 </div>
 
 <!-- Settings dialog -->
@@ -543,7 +562,7 @@ function newState(){
     custName:'',custPhone:'',financeCo:'',
     dealerName:$('#dealerName').value, dealerAddr:$('#dealerAddr').value,
     saleName:$('#saleName').value, salePhone:$('#salePhone').value, saleLine:$('#saleLine').value,
-    remark:$('#remark').value,
+    remark:$('#remark').value, closing:CLOSING_DEFAULT,
     costFrom:0,
     opts:[blankOpt(names.includes('City')?'City':names[0]), blankOpt(names.includes('HR-V')?'HR-V':names[1]||names[0])],
     lists:clone(DEFAULT_LISTS), listVer:LIST_VERSION,
@@ -733,6 +752,8 @@ function update(){
   const c=state.cost;
   const total = d+num(c.ins)+num(c.reg)+num(c.acc)+num(c.bg)-num(c.disc)-num(c.book);
   $('#c_total').textContent=fmt(total);
+  $('#sigSale').textContent=(state.saleName||'').replace(/\s*\(.*\)\s*/g,' ').trim()||'................................';
+  $('#ftName').textContent=(state.dealerName||'')+' · '+(state.dealerAddr||'').replace(/\s*\n\s*/g,' · ');
   document.title=`ใบเสนอราคา ${state.custName||''} ${src.model} ${src.type}`.trim();
 }
 
@@ -826,7 +847,8 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
 });
 
 /* ================= Plain fields ================= */
-const FIELDS=['quoteNo','quoteDate','validDate','custName','custPhone','financeCo','dealerName','dealerAddr','saleName','salePhone','saleLine','remark'];
+const CLOSING_DEFAULT='ขอขอบพระคุณที่ให้ความไว้วางใจเลือกพิจารณารถยนต์ Honda\nสาขาแม่สอด ยินดีให้บริการและดูแลท่านอย่างดีที่สุด';
+const FIELDS=['closing','quoteNo','quoteDate','validDate','custName','custPhone','financeCo','dealerName','dealerAddr','saleName','salePhone','saleLine','remark'];
 FIELDS.forEach(id=>$('#'+id).addEventListener('input',e=>{state[id]=e.target.value; if(id==='quoteDate'){state.validDate=addDays(e.target.value,30);$('#validDate').value=state.validDate;} update();}));
 ['ins','reg','acc','bg','disc','book'].forEach(k=>$('#c_'+k).addEventListener('input',e=>{state.cost[k]=e.target.value;update();}));
 $('#costFrom').onchange=e=>{state.costFrom=+e.target.value;update();};
@@ -864,7 +886,7 @@ $('#loadList').onclick=e=>{
   if(e.target.dataset.open){state=all[+e.target.dataset.open];state.opts.forEach(normOpt);renderAll();$('#dlgLoad').close();toast('เปิด '+state.quoteNo);}
   if(e.target.dataset.delq){all.splice(+e.target.dataset.delq,1);localStorage.setItem('hq_quotes',JSON.stringify(all));$('#btnLoad').onclick();}
 };
-$('#btnNew').onclick=()=>{ if(confirm('เริ่มใบเสนอราคาใหม่?')){ const keep={dealerName:state.dealerName,dealerAddr:state.dealerAddr,saleName:state.saleName,salePhone:state.salePhone,saleLine:state.saleLine,remark:state.remark}; state=newState(); Object.assign(state,keep); renderAll(); } };
+$('#btnNew').onclick=()=>{ if(confirm('เริ่มใบเสนอราคาใหม่?')){ const keep={closing:state.closing,dealerName:state.dealerName,dealerAddr:state.dealerAddr,saleName:state.saleName,salePhone:state.salePhone,saleLine:state.saleLine,remark:state.remark}; state=newState(); Object.assign(state,keep); renderAll(); } };
 $('#btnPrint').onclick=()=>{ localStorage.setItem('hq_last',JSON.stringify(state)); window.print(); };
 
 /* ================= Settings ================= */
@@ -894,6 +916,7 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
 state.opts.forEach(normOpt); delete state.twoCols;
+state.closing ??= CLOSING_DEFAULT;
 if(/\.{4,}/.test(state.dealerName||'')) state.dealerName=$('#dealerName').defaultValue;
 if(/\.{4,}/.test(state.dealerAddr||'')) state.dealerAddr=$('#dealerAddr').defaultValue;
 if(state.saleName==='ตั๊ก'&&!state.salePhone&&!state.saleLine){ state.saleName='วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)'; state.salePhone='097-963-1146'; state.saleLine='storyman'; }
