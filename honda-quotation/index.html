@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --red:#cc0000; --red-dark:#9e0000; --ink:#1d1d1f; --muted:#6b6b70;
+    --red:#111214; --red-dark:#000; --ink:#111214; --muted:#6b6b70; --accent:#8a8d93; --tint:#f3f3f5;
     --line:#d9d9de; --soft:#f6f6f8; --green:#0a7d3b;
   }
   *{box-sizing:border-box}
@@ -18,34 +18,38 @@
   .toolbar b{margin-right:auto;font-size:15px;letter-spacing:.3px}
   .toolbar button,.toolbar label.btn{font:inherit;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;background:#2b2b2f;color:#fff}
   .toolbar button:hover,.toolbar label.btn:hover{background:#3a3a40}
-  .toolbar .primary{background:var(--red)}
-  .toolbar .primary:hover{background:var(--red-dark)}
+  .toolbar .primary{background:#fff;color:#111;font-weight:700}
+  .toolbar .primary:hover{background:#ddd}
   .toolbar input[type=file]{display:none}
   /* ---------- page ---------- */
   .page{width:210mm;min-height:297mm;margin:18px auto;background:#fff;padding:12mm 12mm 10mm;box-shadow:0 4px 24px rgba(0,0,0,.12);position:relative}
-  .page::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--red)}
-  header.doc{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--red);padding-bottom:10px}
-  .logo{width:120px;height:62px;display:flex;align-items:center;justify-content:center}
+  
+  header.doc{display:flex;align-items:center;gap:18px;background:#0b0b0c;color:#fff;margin:-12mm -12mm 0;padding:9mm 12mm 7mm}
+  header.doc input{color:#fff}
+  header.doc input:focus{background:#1d1d20}
+  header.doc input[type=date]{color-scheme:dark}
+  .logo{width:78px;height:58px;padding-right:18px;border-right:1px solid #333;box-sizing:content-box;display:flex;align-items:center;justify-content:center}
   .logo img{max-width:100%;max-height:100%}
   .dealer{flex:1;line-height:1.35}
   .dealer input{font-weight:700;font-size:16px}
-  .dealer .sub input{font-size:12px;color:var(--muted)}
+  .dealer .sub input{font-size:12px;color:#a9abb0}
+  .dealer .brand{font-size:10px;letter-spacing:5px;color:#a9abb0;font-weight:600}
   .docmeta{text-align:right;min-width:190px}
-  .docmeta h1{margin:0;font-size:20px;color:var(--red);letter-spacing:.3px}
-  .docmeta .en{font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:4px}
-  .docmeta .row{display:flex;justify-content:flex-end;gap:6px;font-size:12px}
+  .docmeta h1{margin:0;font-size:20px;color:#fff;letter-spacing:.3px}
+  .docmeta .en{font-size:11px;color:#a9abb0;letter-spacing:2px;margin-bottom:4px}
+  .docmeta .row{display:flex;justify-content:flex-end;gap:6px;font-size:12px;color:#a9abb0}
   .docmeta .row input{width:110px;text-align:right}
 
   input,select,textarea{font:inherit;color:inherit;border:1px dashed transparent;background:transparent;padding:1px 3px;border-radius:3px;width:100%}
   input:hover,select:hover,textarea:hover{border-color:#bbb}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);background:#fff7f7}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);background:var(--tint)}
   select{cursor:pointer;-webkit-appearance:none;appearance:none}
   .num{text-align:right;font-variant-numeric:tabular-nums}
 
-  .sec-title{background:var(--red);color:#fff;font-weight:700;padding:4px 10px;font-size:13.5px;border-radius:3px 3px 0 0;display:flex;justify-content:space-between;align-items:center}
+  .sec-title{background:var(--ink);color:#fff;font-weight:700;padding:4px 10px;font-size:13.5px;border-radius:2px 2px 0 0;letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center}
   .sec-title .add{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:4px;padding:0 8px;cursor:pointer;font:inherit;font-size:12px}
   .box{border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px}
-  .customer{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:0;margin:10px 0}
+  .customer{margin-top:12px!important;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:0;margin:10px 0}
   .customer>div{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);margin-left:-1px}
   .customer label{white-space:nowrap;color:var(--muted);font-size:12.5px}
 
@@ -59,7 +63,7 @@
   td.k{color:var(--muted);width:42%;white-space:nowrap;font-size:13px}
   td.u{width:34px;color:var(--muted);font-size:12px;text-align:right}
   .price td{font-weight:700}
-  .finance td{background:#fff5f5;font-weight:800;color:var(--red-dark)}
+  .finance td{background:var(--tint);font-weight:800;color:var(--ink);border-top:1.5px solid var(--ink)}
   .downwrap{display:flex;gap:4px;align-items:center}
   .downwrap input.pct{width:58px}
   .ins th{background:var(--soft);font-size:12px;color:var(--muted);font-weight:600;text-align:right}
@@ -128,7 +132,7 @@
     .ins td.int,.ins .int{display:inline;margin-left:6px;font-size:10.5px}
     .sec-title{padding:2px 8px;font-size:12.5px}
     .note{margin-top:6px;padding-top:4px}
-    header.doc{padding-bottom:6px}
+    header.doc{margin:-8mm -10mm 0;padding:7mm 10mm 5mm}
     input[type=date]::-webkit-calendar-picker-indicator{display:none}
     ::selection{background:transparent}
     input,select,textarea{border-color:transparent!important;background:transparent!important}
@@ -160,6 +164,7 @@
   <header class="doc">
     <div class="logo" id="logoBox"></div>
     <div class="dealer">
+      <div class="brand">HONDA</div>
       <input id="dealerName" value="ฮอนด้า ........................ (ชื่อโชว์รูม / ผู้จำหน่ายรถยนต์ฮอนด้า)">
       <div class="sub"><input id="dealerAddr" value="ที่อยู่โชว์รูม / สาขา ......................................  โทร. ...................."></div>
     </div>
@@ -264,10 +269,8 @@
 
 <script>
 /* ================= Default data ================= */
-const DEFAULT_LOGO = `<svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-label="Honda">
-  <path d="M38 6h124c6 0 10 4 10 10l-10 58c-1 6-5 10-11 10H49c-6 0-10-4-11-10L28 16c0-6 4-10 10-10z" fill="none" stroke="#cc0000" stroke-width="7"/>
-  <path d="M66 20h15l3 25h32l3-25h15l-8 55h-14l3-20H85l3 20H74z" fill="#cc0000"/>
-  <text x="100" y="101" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="20" letter-spacing="5" fill="#cc0000">HONDA</text>
+const DEFAULT_LOGO = `<svg viewBox="160 70 220 160" xmlns="http://www.w3.org/2000/svg" aria-label="Honda" style="width:100%;height:100%">
+  <path fill="#fff" d="M170 77 L190 80 C203 118 222 150 270 150 C318 150 337 118 350 80 L370 77 L346 219 L322 217 C311 196 302 190 270 190 C238 190 229 196 218 217 L194 219 Z"/>
 </svg>`;
 
 const PEARL = 'ขาวมุก:15000';
