@@ -62,6 +62,9 @@
   .finchk{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
   .finchk input{width:auto;margin:0;accent-color:var(--ink)}
   .finance.off td{opacity:.45;text-decoration:line-through}
+  .termchk{font-weight:400}
+  .ins tr.off td{opacity:.4}
+  .ins tr.off .termchk,.ins tr.off .big{text-decoration:line-through}
   .tiernote{font-size:11px;color:var(--muted);text-align:right}
   .tiernote a,.dspnote a{color:var(--ink)}
   .dspbar{padding:5px 8px;border-top:1px solid var(--line);background:var(--tint);font-size:13px}
@@ -180,6 +183,7 @@
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
     .dspbar{display:none}
     .finance.off{display:none}
+    .ins tr.off{display:none}
     .finchk input{display:none}
     .dspsec{margin-top:6px}
     table.dsp2 td{padding:1px 6px;font-size:11.5px}
@@ -517,7 +521,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true;
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {};
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -617,7 +621,7 @@ function optHTML(i){
    </table>
    <table class="ins" ${o.fin?'':'style="display:none"'}>
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
-    ${terms.map(m=>`<tr data-m="${m}"><td>${m} งวด <span class="yr">(${+(m/12).toFixed(2)} ปี)</span></td>
+    ${terms.map(m=>`<tr data-m="${m}" class="${o.termOff[m]?'off':''}"><td><label class="finchk termchk" title="ติ๊กเพื่อแสดงงวดนี้ในใบเสนอราคา"><input type="checkbox" data-term="${m}" ${o.termOff[m]?'':'checked'}> ${m} งวด <span class="yr">(${+(m/12).toFixed(2)} ปี)</span></label></td>
       <td class="num"><input class="num rate" data-rate="${m}" value="${o.rates[m]}"></td>
       <td class="num big" data-o="inst${m}"></td></tr>`).join('')}
     <tr><td colspan="3" class="tiernote" data-o="tier"></td></tr>
@@ -739,6 +743,7 @@ function onChange(e){
   else if(f==='type'){ const m=models.find(x=>x.model===o.model&&x.type===e.target.value); o.type=m.type;o.price=m.price;o.rateAuto=true; pickColor(o); renderOpts(); }
   else if(f==='color'){ const c=parseColors(curModel(o).colors).find(c=>c.name===e.target.value); o.color=c.name;o.colorExtra=c.extra; renderOpts(); }
   else if(f==='show'){ o.show=e.target.checked; renderOpts(); }
+  else if(e.target.dataset.term){ const m=e.target.dataset.term; o.termOff[m]=!e.target.checked; e.target.closest('tr').classList.toggle('off',o.termOff[m]); }
   else if(f==='fin'){ o.fin=e.target.checked; renderOpts(); }
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
@@ -897,8 +902,8 @@ renderAll();
 function fitPrint(){
   const pg=$('#page'); pg.style.zoom=''; pg.style.width='';
   const mmPx=96/25.4, maxH=297*mmPx-4, h=pg.scrollHeight;
-  if(h>maxH){
-    let z=maxH/h;
+  if(h>maxH*0.97){
+    let z=maxH*0.96/h;
     if(z<0.72) z=Math.min(1,(2*maxH*0.93)/h);      // ยาวมาก (มีตาราง DSP) → ยอมให้ 2 หน้า
     pg.style.zoom=z; pg.style.width=(210/z)+'mm';
   }
