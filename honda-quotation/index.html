@@ -84,6 +84,10 @@
   .prrow .ck{display:none}
   .promorow select{font-weight:600;white-space:normal}
   .colprint{display:none}
+  .accrow label{display:flex!important;justify-content:space-between;gap:8px}
+  .accrow label b{white-space:nowrap}
+  .acchd{font-weight:600;font-size:12px;color:var(--muted)} .acchd span{font-weight:400;font-size:11px}
+  .accsum{font-size:12px;text-align:right;border-top:1px dashed var(--line);margin-top:2px}
   .promonote{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
   .muted{color:var(--muted);font-size:11.5px}
   table.dsp th{background:var(--ink);color:#fff;font-size:12px;text-align:right}
@@ -211,7 +215,7 @@
     .rdbar label:not(.on){display:none}
     .rdbar input{display:none}
     .rdbar .ck{display:inline}
-    .prrow.none,.prrow label:not(.on),.prrow input{display:none}
+    .prrow.none,.prrow label:not(.on),.prrow input{display:none!important}
     .prrow .ck{display:inline}
     select[data-f=color]{display:none}
     .colprint{display:block;text-align:left;font-weight:600;line-height:1.3}
@@ -403,7 +407,7 @@ const DEFAULT_LOGO = `<svg viewBox="160 70 220 160" xmlns="http://www.w3.org/200
   <path fill="#fff" d="M170 77 L190 80 C203 118 222 150 270 150 C318 150 337 118 350 80 L370 77 L346 219 L322 217 C311 196 302 190 270 190 C238 190 229 196 218 217 L194 219 Z"/>
 </svg>`;
 
-const PRICE_VERSION = '2026-12-05 (r6)';   // ราคา/ค่าสี/ดอกเบี้ย ตามไฟล์ราคาโชว์รูม + ประกาศราคา City / Avancier
+const PRICE_VERSION = '2026-12-05 (r7)';   // ราคา/ค่าสี/ดอกเบี้ย ตามไฟล์ราคาโชว์รูม + ประกาศราคา City / Avancier
 // ค่าสี: "ชื่อสี:ค่าสีเพิ่ม" — สีที่ไม่มีค่าสีเพิ่ม ตั้งไว้ 0
 const WH='ขาวแพลทินัม (มุก)', BK='ดำคริสตัล (มุก)', MG='เทาเมทิเออรอยด์ (เมทัลลิก)', LS='เงินลูนาร์ (เมทัลลิก)',
       RD='แดงอิกไนต์ (เมทัลลิก)', CB='น้ำเงินแคนยอนริเวอร์ (เมทัลลิก)', UG='เทาเออร์เบิน (มุก)';
@@ -418,7 +422,9 @@ const CITYH_RS = col(MG, LS, RD, BK+':6000', WH+':10000', UG+':10000');
 // HR-V
 // HR-V e:HEV ใหม่ (2027) — SP158_26 ราคาจำหน่ายอย่างเป็นทางการ
 const RG='โรสโกลด์ (เมทัลลิก) หลังคาสีดำทูโทน';
-const HRV_E    = col(MG, BK+':8000', WH+':12000');
+const HRV_E    = col(MG, BK+':8000', WH+':12000');          // HR-V รุ่นเดิม e:HEV E
+const HRV_EL_OLD = col(MG, BK+':8000', WH+':12000', 'กากีแซนด์:14000');   // HR-V รุ่นเดิม EL / RS
+const HRV27_E  = col(MG, BK+':8000', WH+':12000');
 const HRV_EL   = col(MG+' ภายในดำ', BK+' ภายในดำ:8000', BK+' ภายในเทาเบจ:8000', WH+' ภายในดำ:12000', WH+' ภายในเทาเบจ:12000', RG+' ภายในดำ:10000');
 const HRV_TS   = col(BK+' (รวมในราคาแล้ว)', UG+' (รวมในราคาแล้ว)', WH+':4000');
 const HRV_RS   = col(BK+' (รวมในราคาแล้ว)', UG+' (รวมในราคาแล้ว)', WH+':4000', RG+':2000');
@@ -454,7 +460,7 @@ const KS_T1 = '0:3.99/4.29/4.59/5.25; 10:3.29/3.69/3.79/4.69; 15:2.69/2.79/3.19/
 const KS_T2 = '0:4.05/4.35/4.65/5.25; 10:3.65/4.05/4.35/4.75; 15:3.15/3.35/3.75/4.25; 20:2.55/2.75/3.15/3.75; 25:2.35/2.59/2.99/3.55';
 const KS_T3 = '0:3.90/4.20/4.50/5.10/5.10; 10:3.50/3.90/4.20/4.60/4.60; 15:3.00/3.20/3.60/4.10/4.10; 20:2.40/2.60/3.00/3.60/3.60; 25:2.19/2.44/2.84/3.40/3.40';
 const KS_SW = '0:3.69/3.99/4.29/4.95; 10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
-const KS_MAP = {'HR-V':[KS_T1,1],'Civic':[KS_T1,1],'Accord':[KS_T1,1],'CR-V':[KS_T1,1],'e:N1':[KS_T1,1],'e:N2':[KS_T1,1],
+const KS_MAP = {'HR-V':[KS_T1,1],'All New HR-V 2027':[KS_T1,1],'Civic':[KS_T1,1],'Accord':[KS_T1,1],'CR-V':[KS_T1,1],'e:N1':[KS_T1,1],'e:N2':[KS_T1,1],
   'WR-V':[KS_T2,1],'BR-V':[KS_T2,1],'City':[KS_T3,0],'City Hatchback':[KS_T3,0],'STEP WGN':[KS_SW,0]};   // [ตาราง, ลด SG 0.10% ได้?]
 const R_EN2   = '10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
 
@@ -469,10 +475,13 @@ const DEFAULT_MODELS = [
   {model:'City Hatchback', type:'e:HEV V', price:659000, colors:CITYH_S, rates:R_CITY},
   {model:'City Hatchback', type:'e:HEV SV', price:729000, colors:CITYH_SV, rates:R_CITY},
   {model:'City Hatchback', type:'e:HEV RS', price:779000, colors:CITYH_RS, rates:R_CITY},
-  {model:'HR-V', type:'e:HEV E', price:929000, colors:HRV_E, rates:R_HRV27_E},
-  {model:'HR-V', type:'e:HEV EL', price:1099000, colors:HRV_EL, rates:R_HRV27},
-  {model:'HR-V', type:'HRC TRAILSPORT', price:1127000, colors:HRV_TS, rates:R_HRV27},
-  {model:'HR-V', type:'e:HEV RS', price:1207000, colors:HRV_RS, rates:R_HRV27},
+  {model:'HR-V', type:'e:HEV E', price:959000, colors:HRV_E, rates:R_HRV_E},
+  {model:'HR-V', type:'e:HEV EL', price:1089000, colors:HRV_EL_OLD, rates:R_HRV_EL},
+  {model:'HR-V', type:'e:HEV RS', price:1189000, colors:HRV_EL_OLD, rates:R_HRV_RS},
+  {model:'All New HR-V 2027', type:'e:HEV E', price:929000, colors:HRV27_E, rates:R_HRV27_E},
+  {model:'All New HR-V 2027', type:'e:HEV EL', price:1099000, colors:HRV_EL, rates:R_HRV27},
+  {model:'All New HR-V 2027', type:'HRC TRAILSPORT', price:1127000, colors:HRV_TS, rates:R_HRV27},
+  {model:'All New HR-V 2027', type:'e:HEV RS', price:1207000, colors:HRV_RS, rates:R_HRV27},
   {model:'Civic', type:'e:HEV EL', price:949000, colors:CIVIC, rates:R_CIVIC},
   {model:'Civic', type:'e:HEV EL+', price:1109000, colors:CIVIC, rates:R_HRV_E},
   {model:'Civic', type:'e:HEV RS', price:1259000, colors:CIVIC_RS, rates:R_HRV_E},
@@ -501,7 +510,7 @@ const TERMS = [48,60,72,84,90,99];
 const HL_DISC = 0.15;
 const HL_LEASE = 'เจ้าของรถยนต์/รถจักรยานยนต์ฮอนด้า · ทำสัญญาเช่าซื้อผ่าน ฮอนด้า ลีสซิ่ง';
 const HL_CITY  = 'เจ้าของรถจักรยานยนต์ฮอนด้า · ทุกสถาบันการเงิน';
-const HL_MAP = {'Civic':HL_LEASE,'HR-V':HL_LEASE,'Accord':HL_LEASE,'CR-V':HL_LEASE,'STEP WGN':HL_LEASE,'e:N2':HL_LEASE,
+const HL_MAP = {'Civic':HL_LEASE,'HR-V':HL_LEASE,'All New HR-V 2027':HL_LEASE,'Accord':HL_LEASE,'CR-V':HL_LEASE,'STEP WGN':HL_LEASE,'e:N2':HL_LEASE,
   'City':HL_CITY,'City Hatchback':HL_CITY};
 const hlOn = o => !!(o.hl && HL_MAP[o.model]);
 // ทางเลือกโปรโมชั่นตามรุ่น (จอง 2–31 ธ.ค. 2569 รับรถภายใน 28 ก.พ. 2570) — cash = ค่าช่วยเหลือการขาย หักจากราคา
@@ -511,11 +520,23 @@ const HRV27_P = [
   {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:HEC},
   {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 75,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:75000, note:HRV_NOTE, std:true}];
 const MODEL_PROMOS = {
-  'HR-V|e:HEV E':[
+  'All New HR-V 2027|e:HEV E':[
     {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0.99% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:HEC},
     {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 45,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:45000, note:HRV_NOTE, std:true},
     {label:'ทางเลือกที่ 3: Double Smile Plus (7 ปี) พร้อมฟรีประกันภัย 1 ปี + ฮอนด้าช่วยผ่อนเดือนละ 3,599 บาท งวดที่ 1-12', cash:0, note:'สอบถามเพิ่มเติมจากเจ้าหน้าที่การตลาด บริษัท ฮอนด้า ลีสซิ่ง (ประเทศไทย) จำกัด · '+HRV_NOTE, std:true}],
-  'HR-V|e:HEV EL':HRV27_P, 'HR-V|HRC TRAILSPORT':HRV27_P, 'HR-V|e:HEV RS':HRV27_P};
+  'All New HR-V 2027|e:HEV EL':HRV27_P, 'All New HR-V 2027|HRC TRAILSPORT':HRV27_P, 'All New HR-V 2027|e:HEV RS':HRV27_P};
+// อุปกรณ์ตกแต่ง HRC (ราคาประกาศยังไม่รวม VAT 7% — โปรแกรมคิดรวม VAT ให้) · types = แบบที่ใช้ได้ (null = ทุกแบบ)
+const VAT = 1.07;
+const ACC_MAP = {'All New HR-V 2027':[
+  {k:'aero',  label:'HRC Aero Package (สเกิร์ตหน้า สเกิร์ตข้าง สเกิร์ตหลัง รวมค่าทำสี)', price:21000, types:['e:HEV E','e:HEV EL','HRC TRAILSPORT']},
+  {k:'grille',label:'กระจังหน้า HRC', price:20800},
+  {k:'mat',   label:'พรมปูพื้นพร้อมสัญลักษณ์ HRC', price:2500},
+  {k:'tgl',   label:'ชุดไฟส่องสว่างบริเวณฝาท้ายรถ LED แบบหน่วงเวลา', price:2500},
+  {k:'trl',   label:'ชุดไฟส่องสว่างบริเวณห้องเก็บสัมภาระท้ายรถ LED', price:3000},
+  {k:'wheel', label:'ชุดล้ออัลลอย 16 นิ้ว + ยางออลเทอร์เรน 215/65 R16 (4 ล้อ รวมค่าติดตั้ง)', price:55100, types:['HRC TRAILSPORT']}]};
+const accList = o => (ACC_MAP[o.model]||[]).filter(a=>!a.types||a.types.includes(o.type));
+const accPrice = a => Math.round(a.price*VAT);
+const accSum = o => accList(o).reduce((t,a)=>t+(o.acc?.[a.k]?accPrice(a):0),0);
 const promoList = o => MODEL_PROMOS[o.model+'|'+o.type] || [];
 const promoCur  = o => promoList(o)[o.promo|0];
 const PROMOS = [      // โปรส่วนลดเงินสด (ติ๊กเลือก) — หักจากราคารถ
@@ -542,6 +563,7 @@ function dspModel(model){
   if(m==='wr-v'||m==='br-v')       return {g:'wrv',  rv:{48:40,60:35,84:20}, ex:3.55};
   if(m==='step wgn')               return {g:'step', rv:{48:50,60:45,84:30}, ex:3.19};
   if(m==='e:n1'||m==='e:n2')       return {g:m,      rv:{48:null,60:35,84:null}, ex:3.19};
+  if(m.startsWith('all new hr-v')) return {g:'hr-v', rv:{48:40,60:35,84:20}, ex:3.19};
   if(['civic','hr-v','accord','cr-v'].includes(m)) return {g:m, rv:{48:40,60:35,84:20}, ex:3.19};
   return null;   // ไม่มีในตาราง DSP (เช่น Avancier, Type R, Super-ONE)
 }
@@ -624,7 +646,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.rd ??= {}; o.pr ??= {}; o.hl ??= false; o.promo ??= 0;
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.rd ??= {}; o.pr ??= {}; o.hl ??= false; o.promo ??= 0; o.acc ??= {};
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -654,7 +676,7 @@ function newState(){
 
 /* ================= Calculation ================= */
 function base(o){
-  const total = Math.max(0, o.price + (o.colorExtra||0) - (o.disc||0) - prSum(o) - (promoCur(o)?.cash||0));
+  const total = Math.max(0, o.price + (o.colorExtra||0) - (o.disc||0) - prSum(o) - (promoCur(o)?.cash||0) + accSum(o));
   const down = o.downMode==='pct' ? total*o.downPct/100 : o.downAmt;
   const finance = Math.max(0,total - down + (o.financeAdj||0));
   const downPct = total? down/total*100 : 0;
@@ -718,6 +740,8 @@ function optHTML(i){
     <tr><td class="k">ราคารถยนต์</td><td><input class="num money" data-f="price" value="${fmt(o.price)}"></td><td class="u">บาท</td></tr>
     <tr><td class="k">ค่าสี</td><td><input class="num money" data-f="colorExtra" value="${fmt(o.colorExtra)}"></td><td class="u">บาท</td></tr>
     <tr><td class="k">ส่วนลดจากราคารถ <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="disc" value="${o.disc?fmt(o.disc):''}" placeholder="0"></td><td class="u">บาท</td></tr>
+    ${accList(o).length?`<tr class="prrow accrow ${accSum(o)?'':'none'}"><td colspan="3"><div class="acchd">อุปกรณ์ตกแต่ง HRC <span>(ราคารวม VAT 7%)</span></div>${accList(o).map(a=>`<label class="${o.acc[a.k]?'on':''}"><span><input type="checkbox" data-acc="${a.k}" ${o.acc[a.k]?'checked':''}><span class="ck">✓</span> ${esc(a.label)}</span><b>+${fmt(accPrice(a))}</b></label>`).join('')}
+      ${accSum(o)?`<div class="accsum">รวมอุปกรณ์ตกแต่ง <b>+${fmt(accSum(o))}</b> บาท (บวกเข้าราคารวม)</div>`:''}</td></tr>`:''}
     <tr class="prrow ${prSum(o)?'':'none'}"><td class="k">โปรส่วนลดพิเศษ</td><td colspan="2">${PROMOS.map(d=>`<label class="${o.pr[d.k]?'on':''}"><input type="checkbox" data-pr="${d.k}" ${o.pr[d.k]?'checked':''}><span class="ck">✓</span> ${d.label} <b>−${fmt(d.v)}</b> บาท</label>`).join('')}</td></tr>
     <tr class="price"><td class="k">ราคารวม</td><td class="num" data-o="total"></td><td class="u">บาท</td></tr>
     <tr><td class="k"><div class="downwrap">เงินดาวน์ <input class="num pct" data-f="downPct" value="" placeholder="%">%</div></td>
@@ -865,6 +889,7 @@ function onChange(e){
   else if(f==='show'){ o.show=e.target.checked; renderOpts(); }
   else if(e.target.dataset.term){ const m=e.target.dataset.term; o.termOff[m]=!e.target.checked; e.target.closest('tr').classList.toggle('off',o.termOff[m]); }
   else if(f==='fin'){ o.fin=e.target.checked; renderOpts(); }
+  else if(e.target.dataset.acc){ o.acc[e.target.dataset.acc]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(e.target.dataset.pr){ o.pr[e.target.dataset.pr]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(e.target.dataset.rd){ o.rd[e.target.dataset.rd]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(f==='ks'||f==='ksSG'||f==='hl'){ o[f]=e.target.checked; if(f==='hl'&&o.hl) o.ks=false; if(f==='ks'&&o.ks) o.hl=false; o.rateAuto=true; renderOpts(); }
