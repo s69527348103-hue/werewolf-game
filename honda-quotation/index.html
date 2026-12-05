@@ -74,6 +74,11 @@
   .tiernote a,.dspnote a{color:var(--ink)}
   .dspbar{padding:5px 8px;border-top:1px solid var(--line);background:var(--tint);font-size:13px}
   .dspbar input{width:auto;accent-color:var(--ink);vertical-align:-2px}
+  .rdbar{padding:4px 8px;border-top:1px solid var(--line);font-size:12.5px}
+  .rdbar .rdhd{font-weight:600;font-size:12px;color:var(--muted)}
+  .rdbar label{display:block;cursor:pointer;padding:1px 0}
+  .rdbar input{width:auto;accent-color:var(--ink);vertical-align:-2px}
+  .rdbar .ck{display:none}
   .muted{color:var(--muted);font-size:11.5px}
   table.dsp th{background:var(--ink);color:#fff;font-size:12px;text-align:right}
   table.dsp th:first-child{text-align:left}
@@ -196,6 +201,11 @@
     .opt.hidden-opt,.dspsec.hidden-opt{display:none}
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
     .dspbar{display:none}
+    .rdbar:not(:has(input:checked)){display:none}
+    .rdbar label:not(.on){display:none}
+    .rdbar input{display:none}
+    .rdbar .ck{display:inline}
+    .rdbar{padding:1px 6px;font-size:11.5px}
     .finance.off{display:none}
     [data-secbox].sec-off{display:none}
     .lists:has(>.sec-off)>div:not(.sec-off),.bottom:has(>.sec-off)>div:not(.sec-off){grid-column:1/-1}
@@ -470,6 +480,11 @@ const DEFAULT_MODELS = [
   {model:'BR-V', type:'EL', price:973000, colors:col(WH, MG, LS, BK), rates:''},
 ];
 const TERMS = [48,60,72,84,90,99];
+const RATE_DISC = [   // ส่วนลดดอกเบี้ยเพิ่มเติม (ติ๊กเลือก) — หักจากอัตราดอกเบี้ยทุกงวด
+  {k:'first', label:'ชำระค่างวดแรกในวันรับรถ', v:0.10},
+  {k:'job',   label:'อาชีพพนักงานเงินเดือน / ข้าราชการ', v:0.10},
+  {k:'car',   label:'มีรถยนต์เป็นชื่อของตนเอง', v:0.15}];
+const rdSum = o => RATE_DISC.reduce((a,d)=>a+(o.rd?.[d.k]?d.v:0),0);
 const RT_TERMS = [48,60,72,84,99];   // ลำดับคอลัมน์ในตารางดอกเบี้ยปกติ
 const DEFAULT_RATES = {48:0.80, 60:1.25, 72:1.60, 84:1.99};
 
@@ -567,7 +582,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false;
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.rd ??= {};
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -605,7 +620,7 @@ function base(o){
 }
 function syncRates(o){           // เติมดอกเบี้ยตามตาราง (ถ้ายังไม่ได้แก้เอง)
   const b=base(o), t=tableRates(o,b.downPct);
-  o._tier=t; if(o.rateAuto){ o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=t.row[m]; }); }
+  o._tier=t; if(o.rateAuto){ const rd=rdSum(o); o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=Math.max(0,+(t.row[m]-rd).toFixed(2)); }); }
   if(dspModel(o.model) && !custOptions(o).includes(o.dsp.cust)){ o.dsp.cust=CUST_TYPES[0]; o.dsp.auto=true; }
   const d=dspDefaults(o);
   o._dspOk=!!d;
@@ -665,6 +680,10 @@ function optHTML(i){
     <tr><td class="k">บวก/ลด ยอดจัด <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="financeAdj" value="${o.financeAdj?fmt(o.financeAdj):''}" placeholder="0"></td><td class="u">บาท</td></tr>
     <tr class="finance ${o.fin?'':'off'}"><td class="k" style="color:inherit"><label class="finchk" title="ติ๊กเพื่อแสดงยอดจัด/ตารางค่างวดในใบเสนอราคา"><input type="checkbox" data-f="fin" ${o.fin?'checked':''}> ยอดจัดไฟแนนซ์</label></td><td class="num" data-o="finance"></td><td class="u">บาท</td></tr>
    </table>
+   <div class="rdbar" ${o.fin?'':'style="display:none"'}>
+     <div class="rdhd">ส่วนลดดอกเบี้ยเพิ่มเติม</div>
+     ${RATE_DISC.map(d=>`<label class="${o.rd[d.k]?'on':''}"><input type="checkbox" data-rd="${d.k}" ${o.rd[d.k]?'checked':''}><span class="ck">✓</span> ${d.label} <b>−${d.v.toFixed(2)}%</b></label>`).join('')}
+   </div>
    <div class="dspbar ksbar" ${o.fin?'':'style="display:none"'}>
      ${KS_MAP[o.model]?`<label title="แคมเปญพิเศษกรุงศรี HONDA (HON.2026.07/V01) — ไม่ร่วม Honda ช่วยผ่อน / Honda Loyalty"><input type="checkbox" data-f="ks" ${o.ks?'checked':''}> <b>ดอกเบี้ยนอกตาราง</b> <span class="muted">(แคมเปญพิเศษกรุงศรี)</span></label>`
        + (o.ks&&KS_MAP[o.model][1]?` &nbsp;<label><input type="checkbox" data-f="ksSG" ${o.ksSG?'checked':''}> สมัครประกัน SG ลด 0.10%</label>`:'')
@@ -753,6 +772,7 @@ function update(){
       (t.tier==null? 'ดอกเบี้ยตั้งต้น (ไม่มีตารางของรุ่นนี้ — แก้ได้)' :
         `อัตราตามตาราง ดาวน์ ${t.tier}%`+(t.below?` <b>(ดาวน์ต่ำกว่าตาราง)</b>`:''))
       + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>');
+    if(rdSum(o)&&o.rateAuto) tn.innerHTML+=` · ลดดอกเบี้ยเพิ่ม −${rdSum(o).toFixed(2)}%`;
     el.querySelector('.tag').textContent='· '+o.model+' '+o.type;
   });
   document.querySelectorAll('.dspsec').forEach(el=>{
@@ -796,6 +816,7 @@ function onChange(e){
   else if(f==='show'){ o.show=e.target.checked; renderOpts(); }
   else if(e.target.dataset.term){ const m=e.target.dataset.term; o.termOff[m]=!e.target.checked; e.target.closest('tr').classList.toggle('off',o.termOff[m]); }
   else if(f==='fin'){ o.fin=e.target.checked; renderOpts(); }
+  else if(e.target.dataset.rd){ o.rd[e.target.dataset.rd]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(f==='ks'||f==='ksSG'){ o[f]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
