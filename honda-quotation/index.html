@@ -97,6 +97,7 @@
   .g2g select{width:100%;font-size:12.5px} .g2gp{display:none}
   .promorow select{font-weight:600;white-space:normal}
   .colprint{display:none}
+  .ppchk{display:block;font-size:11px;font-weight:400;cursor:pointer} .ppchk input{width:auto;vertical-align:-2px}
   .accrow label{display:flex!important;justify-content:space-between;gap:8px}
   .accrow label b{white-space:nowrap}
   .acchd{font-weight:600;font-size:12px;color:var(--muted)} .acchd span{font-weight:400;font-size:11px}
@@ -227,6 +228,7 @@
     .lists,.bottom,.compare{gap:8px}
     .compare{grid-template-columns:repeat(var(--pcols,2),minmax(0,1fr))}
     .cost td.hidden-opt{display:none}
+    .promorow.pp-off{display:none}
     .opt.hidden-opt,.dspsec.hidden-opt{display:none}
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
     .dspbar{display:none}
@@ -550,7 +552,7 @@ const promoList = o => MODEL_PROMOS[o.model+'|'+o.type] || [];
 const promoCur  = o => promoList(o)[o.promo|0];
 // แคมเปญพิเศษ Honda Gen to Gen privilege #Honda จากรุ่นสู่รุ่น (จอง 2–31 ธ.ค. 2569 รับรถภายใน 28 ก.พ. 2570)
 // [ครอบครองรถฮอนด้า 1 คัน, 2 คันขึ้นไป] — นับรวมรถของครอบครัวได้ (บิดา มารดา พี่น้อง สามี ภรรยา บุตร)
-const G2G = {'City':[8000,10000],'City Hatchback':[8000,10000],'Civic':[10000,15000],'HR-V':[10000,15000],'All New HR-V 2027':[10000,15000],
+const G2G = {'City':[8000,10000],'City Hatchback':[8000,10000],'Civic':[10000,15000],'All New HR-V 2027':[10000,15000],
   'Accord':[25000,30000],'CR-V':[25000,30000]};
 const g2gAmt = o => { const t=G2G[o.model], n=+(o.pr?.gen===true?1:o.pr?.gen)||0; return t&&n?t[Math.min(n,2)-1]:0; };
 const PROMOS = [      // โปรส่วนลดเงินสด (ติ๊กเลือก) — หักจากราคารถ
@@ -747,7 +749,7 @@ function optHTML(i){
    <div class="box"><table>
     <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().filter(n=>o.kind!=='dsp'||dspModel(n)).map(n=>`<option ${n===o.model?'selected':''}>${esc(n)}</option>`).join('')}</select></td></tr>
     <tr><td class="k">แบบ / Type</td><td colspan="2"><select data-f="type">${types.map(t=>`<option ${t.type===o.type?'selected':''}>${esc(t.type)}</option>`).join('')}</select></td></tr>
-    ${promoList(o).length?`<tr class="promorow"><td class="k">โปรโมชั่น</td><td colspan="2"><select data-f="promo">${promoList(o).map((p,j)=>`<option value="${j}" ${j===(o.promo|0)?'selected':''}>${esc(p.label)}</option>`).join('')}</select>
+    ${promoList(o).length?`<tr class="promorow ${o.promoPrint?'':'pp-off'}"><td class="k">โปรโมชั่น<label class="no-print ppchk" title="ติ๊กเพื่อแสดงทางเลือกโปรโมชั่นในใบเสนอราคา/PDF"><input type="checkbox" data-f="promoPrint" ${o.promoPrint?'checked':''}> แสดงตอนพิมพ์</label></td><td colspan="2"><select data-f="promo">${promoList(o).map((p,j)=>`<option value="${j}" ${j===(o.promo|0)?'selected':''}>${esc(p.label)}</option>`).join('')}</select>
       <div class="promonote">${esc(promoCur(o)?.note||'')}${promoCur(o)?.cash?`<br>ค่าช่วยเหลือการขาย <b>−${fmt(promoCur(o).cash)}</b> บาท (หักจากราคารวม)`:''}${promoCur(o)?.std?'<br><span class="no-print" style="color:#b00">* ทางเลือกนี้ไม่ได้ดอกเบี้ยพิเศษ — กรุณาแก้อัตราดอกเบี้ยเป็นอัตราปกติ หรือติ๊ก "ดอกเบี้ยนอกตาราง"</span>':''}</div></td></tr>`:''}
     <tr><td class="k">สี / Colour</td><td colspan="2"><select data-f="color">${colors.map(c=>`<option value="${esc(c.name)}" ${c.name===o.color?'selected':''}>${esc(c.name)}${c.extra?` (+${fmt(c.extra)})`:''}</option>`).join('')}</select><span class="colprint">${esc(o.color||'')}</span></td></tr>
     <tr><td class="k">ราคารถยนต์</td><td><input class="num money" data-f="price" value="${fmt(o.price)}"></td><td class="u">บาท</td></tr>
@@ -889,6 +891,7 @@ function onChange(e){
   const el=e.target.closest('[data-i]'); if(!el) return;
   const i=+el.dataset.i, o=state.opts[i], f=e.target.dataset.f;
   if(f==='model'){ const n=blankOpt(e.target.value); Object.assign(o,{model:n.model,type:n.type,price:n.price,rateAuto:true,promo:0}); o.dsp.auto=true; pickColor(o); renderOpts(); }
+  else if(f==='promoPrint'){ o.promoPrint=e.target.checked; renderOpts(); }
   else if(f==='promo'){ o.promo=+e.target.value; o.rateAuto=true; renderOpts(); }
   else if(f==='type'){ const m=models.find(x=>x.model===o.model&&x.type===e.target.value); o.type=m.type;o.price=m.price;o.rateAuto=true;o.promo=0; pickColor(o); renderOpts(); }
   else if(f==='color'){ const c=parseColors(curModel(o).colors).find(c=>c.name===e.target.value); o.color=c.name;o.colorExtra=c.extra; renderOpts(); }
