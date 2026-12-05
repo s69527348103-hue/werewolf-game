@@ -485,6 +485,13 @@ const DEFAULT_MODELS = [
   {model:'BR-V', type:'EL', price:973000, colors:col(WH, MG, LS, BK), rates:''},
 ];
 const TERMS = [48,60,72,84,90,99];
+// แคมเปญพิเศษ Honda Loyalty (จอง 1 พ.ย.–31 ธ.ค. 2569 รับรถภายใน 31 ม.ค. 2570) ลดดอกเบี้ย 0.15% — ไม่ร่วมกับแคมเปญกรุงศรี
+const HL_DISC = 0.15;
+const HL_LEASE = 'เจ้าของรถยนต์/รถจักรยานยนต์ฮอนด้า · ทำสัญญาเช่าซื้อผ่าน ฮอนด้า ลีสซิ่ง';
+const HL_CITY  = 'เจ้าของรถจักรยานยนต์ฮอนด้า · ทุกสถาบันการเงิน';
+const HL_MAP = {'Civic':HL_LEASE,'HR-V':HL_LEASE,'Accord':HL_LEASE,'CR-V':HL_LEASE,'STEP WGN':HL_LEASE,'e:N2':HL_LEASE,
+  'City':HL_CITY,'City Hatchback':HL_CITY};
+const hlOn = o => !!(o.hl && HL_MAP[o.model]);
 const PROMOS = [      // โปรส่วนลดเงินสด (ติ๊กเลือก) — หักจากราคารถ
   {k:'gen',   label:'GEN TO GEN', v:10000},
   {k:'local', label:'ลูกค้าในพื้นที่', v:10000}];
@@ -591,7 +598,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.rd ??= {}; o.pr ??= {};
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.rd ??= {}; o.pr ??= {}; o.hl ??= false;
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -629,7 +636,7 @@ function base(o){
 }
 function syncRates(o){           // เติมดอกเบี้ยตามตาราง (ถ้ายังไม่ได้แก้เอง)
   const b=base(o), t=tableRates(o,b.downPct);
-  o._tier=t; if(o.rateAuto){ const rd=rdSum(o); o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=Math.max(0,+(t.row[m]-rd).toFixed(2)); }); }
+  o._tier=t; if(o.rateAuto){ const rd=rdSum(o)+(hlOn(o)?HL_DISC:0); o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=Math.max(0,+(t.row[m]-rd).toFixed(2)); }); }
   if(dspModel(o.model) && !custOptions(o).includes(o.dsp.cust)){ o.dsp.cust=CUST_TYPES[0]; o.dsp.auto=true; }
   const d=dspDefaults(o);
   o._dspOk=!!d;
@@ -698,6 +705,8 @@ function optHTML(i){
      ${KS_MAP[o.model]?`<label title="แคมเปญพิเศษกรุงศรี HONDA (HON.2026.07/V01) — ไม่ร่วม Honda ช่วยผ่อน / Honda Loyalty"><input type="checkbox" data-f="ks" ${o.ks?'checked':''}> <b>ดอกเบี้ยนอกตาราง</b> <span class="muted">(แคมเปญพิเศษกรุงศรี)</span></label>`
        + (o.ks&&KS_MAP[o.model][1]?` &nbsp;<label><input type="checkbox" data-f="ksSG" ${o.ksSG?'checked':''}> สมัครประกัน SG ลด 0.10%</label>`:'')
        :`<span class="muted">ดอกเบี้ยนอกตาราง: ไม่มีรุ่นนี้ในแคมเปญกรุงศรี</span>`}
+     <div style="margin-top:3px">${HL_MAP[o.model]?`<label title="ไม่สามารถใช้ร่วมกับแคมเปญกรุงศรีได้"><input type="checkbox" data-f="hl" ${o.hl?'checked':''}> แคมเปญพิเศษ <b>Honda Loyalty −0.15%</b> <span class="muted">(${HL_MAP[o.model]})</span></label>`
+       :`<span class="muted">Honda Loyalty: รุ่นนี้ไม่ร่วมรายการ</span>`}</div>
    </div>
    <table class="ins" ${o.fin?'':'style="display:none"'}>
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
@@ -782,6 +791,7 @@ function update(){
       (t.tier==null? 'ดอกเบี้ยตั้งต้น (ไม่มีตารางของรุ่นนี้ — แก้ได้)' :
         `อัตราตามตาราง ดาวน์ ${t.tier}%`+(t.below?` <b>(ดาวน์ต่ำกว่าตาราง)</b>`:''))
       + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>');
+    if(hlOn(o)&&o.rateAuto) tn.innerHTML+=` · Honda Loyalty −${HL_DISC.toFixed(2)}%`;
     if(rdSum(o)&&o.rateAuto) tn.innerHTML+=` · ลดดอกเบี้ยเพิ่ม −${rdSum(o).toFixed(2)}%`;
     el.querySelector('.tag').textContent='· '+o.model+' '+o.type;
   });
@@ -828,7 +838,7 @@ function onChange(e){
   else if(f==='fin'){ o.fin=e.target.checked; renderOpts(); }
   else if(e.target.dataset.pr){ o.pr[e.target.dataset.pr]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(e.target.dataset.rd){ o.rd[e.target.dataset.rd]=e.target.checked; o.rateAuto=true; renderOpts(); }
-  else if(f==='ks'||f==='ksSG'){ o[f]=e.target.checked; o.rateAuto=true; renderOpts(); }
+  else if(f==='ks'||f==='ksSG'||f==='hl'){ o[f]=e.target.checked; if(f==='hl'&&o.hl) o.ks=false; if(f==='ks'&&o.ks) o.hl=false; o.rateAuto=true; renderOpts(); }
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
   else if(e.target.dataset.dspext){ o.dsp.ext[e.target.dataset.dspext]=+e.target.value; update(); }
