@@ -75,6 +75,15 @@
   .dspbar{padding:5px 8px;border-top:1px solid var(--line);background:var(--tint);font-size:13px}
   .dspbar input{width:auto;accent-color:var(--ink);vertical-align:-2px}
   #dspPick{margin-top:10px}
+  .dspbadge{background:#fff;color:var(--ink);font-size:11px;padding:0 6px;border-radius:3px;margin-left:4px;font-weight:700}
+  .dspin table.dsp2{width:100%;font-size:12px;table-layout:fixed}
+  .dspin table.dsp2 td,.dspin table.dsp2 th{padding:2px 4px;overflow:hidden}
+  .dspin table.dsp2 tr>:first-child{width:36%}
+  .dspin select,.dspin input.rate{width:100%!important;max-width:none;box-sizing:border-box;min-width:0;padding:1px 2px;text-align:right}
+  .dspin td[colspan] select{width:auto!important}
+  .dspin td[colspan] input.rate{width:60px!important}
+  .dspin tr.hl td{font-weight:700;font-size:13.5px}
+  .dspin tr.hl td.k{font-size:12px}
   .dsppick{display:flex;flex-wrap:wrap;gap:6px 22px;padding:7px 10px;font-size:13.5px}
   .dsppick label{cursor:pointer} .dsppick input{width:auto;accent-color:var(--ink);vertical-align:-2px}
   .rdbar{padding:4px 8px;border-top:1px solid var(--line);font-size:12.5px}
@@ -268,6 +277,7 @@
   <button id="btnSettings">ตั้งค่ารุ่นรถ / ราคา</button>
   <label class="btn">เปลี่ยนโลโก้<input type="file" id="logoFile" accept="image/*"></label>
   <button id="btnAddOpt">+ เพิ่มแบบเปรียบเทียบ</button>
+  <button id="btnAddDsp">+ เพิ่มแบบ Double Smile Plan</button>
   <button class="primary" id="btnPrint">พิมพ์ / บันทึก PDF</button>
 </div>
 
@@ -296,8 +306,6 @@
   </div>
 
   <div class="compare" id="compare"></div>
-  <div id="dspPick" class="no-print"></div>
-  <div id="dspArea"></div>
 
   <div class="gifts-wrap" data-secbox="gifts">
     <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="gifts" checked></label>รายการของแถม</span>
@@ -733,10 +741,10 @@ function optHTML(i){
   const terms = TERMS.filter(m=>o.rates[m]!==undefined);
   return `<div class="opt ${o.show?'':'hidden-opt'}" data-i="${i}">
    <div class="sec-title"><span><label class="pick no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-f="show" ${o.show?'checked':''}></label>
-     แบบที่ ${i+1} <span class="tag"></span></span>
+     แบบที่ ${i+1}${o.kind==='dsp'?' <span class="dspbadge">Double Smile Plan</span>':''} <span class="tag"></span></span>
      <span class="no-print"><button class="add" data-act="dup" title="คัดลอกแบบนี้">⧉</button>${state.opts.length>1?` <button class="add" data-act="del" title="ลบแบบนี้">✕</button>`:''}</span></div>
    <div class="box"><table>
-    <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().map(n=>`<option ${n===o.model?'selected':''}>${esc(n)}</option>`).join('')}</select></td></tr>
+    <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().filter(n=>o.kind!=='dsp'||dspModel(n)).map(n=>`<option ${n===o.model?'selected':''}>${esc(n)}</option>`).join('')}</select></td></tr>
     <tr><td class="k">แบบ / Type</td><td colspan="2"><select data-f="type">${types.map(t=>`<option ${t.type===o.type?'selected':''}>${esc(t.type)}</option>`).join('')}</select></td></tr>
     ${promoList(o).length?`<tr class="promorow"><td class="k">โปรโมชั่น</td><td colspan="2"><select data-f="promo">${promoList(o).map((p,j)=>`<option value="${j}" ${j===(o.promo|0)?'selected':''}>${esc(p.label)}</option>`).join('')}</select>
       <div class="promonote">${esc(promoCur(o)?.note||'')}${promoCur(o)?.cash?`<br>ค่าช่วยเหลือการขาย <b>−${fmt(promoCur(o).cash)}</b> บาท (หักจากราคารวม)`:''}${promoCur(o)?.std?'<br><span class="no-print" style="color:#b00">* ทางเลือกนี้ไม่ได้ดอกเบี้ยพิเศษ — กรุณาแก้อัตราดอกเบี้ยเป็นอัตราปกติ หรือติ๊ก "ดอกเบี้ยนอกตาราง"</span>':''}</div></td></tr>`:''}
@@ -753,6 +761,7 @@ function optHTML(i){
     <tr><td class="k">บวก/ลด ยอดจัด <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="financeAdj" value="${o.financeAdj?fmt(o.financeAdj):''}" placeholder="0"></td><td class="u">บาท</td></tr>
     <tr class="finance ${o.fin?'':'off'}"><td class="k" style="color:inherit"><label class="finchk" title="ติ๊กเพื่อแสดงยอดจัด/ตารางค่างวดในใบเสนอราคา"><input type="checkbox" data-f="fin" ${o.fin?'checked':''}> ยอดจัดไฟแนนซ์</label></td><td class="num" data-o="finance"></td><td class="u">บาท</td></tr>
    </table>
+   ${o.kind==='dsp' ? dspCard(i) : `
    <div class="rdbar" ${o.fin?'':'style="display:none"'}>
      <div class="rdhd">ส่วนลดดอกเบี้ยเพิ่มเติม</div>
      ${RATE_DISC.map(d=>`<label class="${o.rd[d.k]?'on':''}"><input type="checkbox" data-rd="${d.k}" ${o.rd[d.k]?'checked':''}><span class="ck">✓</span> ${d.label} <b>−${d.v.toFixed(2)}%</b></label>`).join('')}
@@ -771,42 +780,31 @@ function optHTML(i){
       <td class="num big" data-o="inst${m}"></td></tr>`).join('')}
     <tr><td colspan="3" class="tiernote" data-o="tier"></td></tr>
    </table>
+   `}
    </div></div>`;
 }
-function dspSection(i){
+function dspCard(i){
   const o=state.opts[i];
-  if(!(o.dsp.on&&o._dspOk)) return '';
+  if(!o._dspOk) return `<div class="dspfoot" style="padding:8px">รุ่นนี้ไม่มีในตาราง Double Smile Plan</div>`;
   const td=f=>DSP_TERMS.map(n=>`<td class="num">${f(n)}</td>`).join('');
-  const sp=h=>`<td colspan="3" class="num">${h}</td>`;
-  const sub=t=>`<tr class="sub"><td colspan="4">${t}</td></tr>`;
   const S=k=>n=>`<span data-d="${k}${n}"></span>`;
   const rin=(kind)=>n=>o.dsp[kind][n]==null?'-':`<input class="num rate" data-dsp${kind}="${n}" value="${o.dsp[kind][n]}">`;
-  return `<div class="dspsec" data-i="${i}">
-   <div class="sec-title"><span>โปรผ่อนพิเศษ Double Smile Plan (DSP) <span class="tag2"></span></span>
-     <span class="no-print"><a href="#" class="dspreset" data-act="dspReset" style="display:none">↺ ใช้อัตราตามตาราง DSP</a></span></div>
-   <div class="box"><table class="dsp2">
-     <tr><th>รายการ</th><th>DSP 4 ปี</th><th>DSP 5 ปี</th><th>DSP 7 ปี</th></tr>
-     <tr><td class="k">ประเภทลูกค้า</td>${sp(`<select data-f="dspCust">${custOptions(o).map(c=>`<option ${c===o.dsp.cust?'selected':''}>${c}</option>`).join('')}</select>`)}</tr>
-     <tr><td class="k">ราคารถหลังหักส่วนลด</td>${sp('<span data-d="total"></span> บาท')}</tr>
-     <tr><td class="k">เงินดาวน์</td>${sp('<span data-d="down"></span> บาท (<span data-d="downpct"></span>%)')}</tr>
-     <tr><td class="k">ยอดจัดไฟแนนซ์</td>${sp('<b data-d="finance"></b> บาท')}</tr>
-     ${sub('สินเชื่อช่วงแรก')}
-     <tr><td class="k">จำนวนงวด (เดือน)</td>${td(n=>n)}</tr>
-     <tr><td class="k">อัตราดอกเบี้ยช่วงแรก (% ต่อปี)</td>${td(rin('rate'))}</tr>
-     <tr><td class="k">ดอกเบี้ยช่วงแรก (บาท)</td>${td(S('int1'))}</tr>
-     <tr><td class="k">เงินก้อนงวดสุดท้าย RV (% ของราคารถ)</td>${td(rin('rv'))}</tr>
-     <tr><td class="k">เงินก้อนงวดสุดท้าย RV (บาท)</td>${td(S('rv'))}</tr>
-     <tr class="hl"><td class="k">ค่างวดช่วงแรก (บาท/เดือน)</td>${td(S('inst1'))}</tr>
-     ${sub('กรณีต้องการขยายสัญญา (ผ่อนเงินก้อน RV ต่อ)')}
-     <tr><td class="k">จำนวนงวดที่ขยายสัญญา (เดือน)</td>${td(n=>`<select data-dspext="${n}">${DSP_EXT[n].map(x=>`<option value="${x}" ${+o.dsp.ext[n]===x?'selected':''}>${x||'ไม่ขยายสัญญา'}</option>`).join('')}</select>`)}</tr>
-     <tr><td class="k">อัตราดอกเบี้ยช่วงต่อขยาย (% ต่อปี) *</td>${sp('<input class="num rate" data-f="dspEx" value="'+o.dsp.ex+'">')}</tr>
-     <tr><td class="k">ดอกเบี้ยช่วงต่อขยาย (บาท)</td>${td(S('int2'))}</tr>
-     <tr class="hl"><td class="k">ค่างวดช่วงต่อขยาย (บาท/เดือน) *</td>${td(S('inst2'))}</tr>
+  return `<div class="dspsec dspin" data-i="${i}"><table class="dsp2">
+     <tr><td class="k">ประเภทลูกค้า</td><td colspan="3" class="num"><select data-f="dspCust">${custOptions(o).map(c=>`<option ${c===o.dsp.cust?'selected':''}>${c}</option>`).join('')}</select></td></tr>
+     <tr><th>DSP</th><th>4 ปี</th><th>5 ปี</th><th>7 ปี</th></tr>
+     <tr><td class="k">จำนวนงวด</td>${td(n=>n)}</tr>
+     <tr><td class="k">ดอกเบี้ย %/ปี</td>${td(rin('rate'))}</tr>
+     <tr><td class="k">RV % ราคารถ</td>${td(rin('rv'))}</tr>
+     <tr><td class="k">เงินก้อน RV (บาท)</td>${td(S('rv'))}</tr>
+     <tr class="hl"><td class="k">ค่างวด/เดือน</td>${td(S('inst1'))}</tr>
+     <tr class="sub"><td colspan="4">กรณีขยายสัญญา (ผ่อนเงินก้อน RV ต่อ)</td></tr>
+     <tr><td class="k">ขยาย (งวด)</td>${td(n=>`<select data-dspext="${n}">${DSP_EXT[n].map(x=>`<option value="${x}" ${+o.dsp.ext[n]===x?'selected':''}>${x||'ไม่ขยาย'}</option>`).join('')}</select>`)}</tr>
+     <tr><td class="k">ดอกเบี้ยขยาย %*</td><td colspan="3" class="num"><input class="num rate" data-f="dspEx" value="${o.dsp.ex}"></td></tr>
+     <tr class="hl"><td class="k">ค่างวดช่วงขยาย*</td>${td(S('inst2'))}</tr>
    </table>
-   <div class="dspfoot"><span class="warn" data-d="warn"></span>
-     * ค่างวดช่วงต่อขยายสัญญาขึ้นอยู่กับดอกเบี้ยในอนาคต (ตารางดาวน์ 10% ผ่อน 12–36 เดือน) ณ วันทำสัญญาต่อขยาย ·
-     DSP 7 ปี ต้องดาวน์ตั้งแต่ 10% ขึ้นไป · ค่างวดเป็นประมาณการ เงื่อนไขตามสถาบันการเงิน · อ้างอิงตารางคำนวณค่างวด DSP ฉบับ 26.06.2026</div>
-  </div></div>`;
+   <div class="dspfoot"><span class="warn" data-d="warn"></span><a href="#" class="dspreset no-print" data-act="dspReset" style="display:none">↺ ใช้อัตราตามตาราง DSP</a>
+     * ค่างวดช่วงขยายขึ้นอยู่กับดอกเบี้ย ณ วันทำสัญญาต่อขยาย · DSP 7 ปี ต้องดาวน์ 10% ขึ้นไป · ค่างวดเป็นประมาณการ เงื่อนไขตามสถาบันการเงิน</div>
+  </div>`;
 }
 function renderOpts(){
   const c=$('#compare');
@@ -816,11 +814,6 @@ function renderOpts(){
   c.style.setProperty('--pcols', Math.min(shown,3));
   c.classList.toggle('c3', n>=3);
   c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
-  $('#dspPick').innerHTML=`<div class="sec-title"><span>โปรผ่อนพิเศษ Double Smile Plan (DSP)</span><span style="font-weight:400;font-size:12px">ติ๊กเลือกแบบที่ต้องการแสดงตาราง DSP</span></div>
-    <div class="box dsppick">${state.opts.map((o,i)=>o._dspOk
-      ?`<label><input type="checkbox" data-dsppick="${i}" ${o.dsp.on?'checked':''}> แบบที่ ${i+1} · ${esc(o.model)} ${esc(o.type)}</label>`
-      :`<span class="muted">แบบที่ ${i+1} · ${esc(o.model)} — ไม่มีรุ่นนี้ในตาราง DSP</span>`).join('')}</div>`;
-  $('#dspArea').innerHTML=state.opts.map((_,i)=>dspSection(i)).join('');
   const sel=$('#costFrom');
   if(state.costFrom>=n) state.costFrom=0;
   sel.innerHTML=state.opts.map((o,i)=>`<option value="${i}" ${i===state.costFrom?'selected':''}>อิงแบบที่ ${i+1}</option>`).join('');
@@ -835,6 +828,7 @@ function update(){
     const dA=el.querySelector('[data-f=downAmt]'), dP=el.querySelector('[data-f=downPct]');
     if(document.activeElement!==dA) dA.value=fmt(r.down);
     if(document.activeElement!==dP) dP.value = +r.downPct.toFixed(2);
+    if(o.kind==='dsp'){ el.querySelector('.tag').textContent='· '+o.model+' '+o.type; return; }
     // rate inputs follow table unless edited
     el.querySelectorAll('[data-rate]').forEach(inp=>{ if(document.activeElement!==inp) inp.value=o.rates[inp.dataset.rate]??''; inp.classList.toggle('edited',!o.rateAuto); });
     r.rows.forEach(x=>{
@@ -864,10 +858,9 @@ function update(){
       S('int'+n,fmt(x.intTot)); S('grand'+n,fmt(x.grand)); S('normal'+n,x.normal==null?'-':fmt(x.normal));
     });
     S('warn', b.downPct<10-1e-6 ? '⚠ เงินดาวน์ต่ำกว่า 10% — ไม่เปิดให้ใช้ DSP 7 ปี  ' : '');
-    el.querySelector('.tag2').textContent='· แบบที่ '+(+el.dataset.i+1)+' '+o.model+' '+o.type;
     el.querySelectorAll('[data-dsprate],[data-dsprv]').forEach(inp=>{ if(document.activeElement!==inp){ const k=inp.dataset.dsprate?['rate',inp.dataset.dsprate]:['rv',inp.dataset.dsprv]; inp.value=o.dsp[k[0]][k[1]]??''; } inp.classList.toggle('edited',!o.dsp.auto); });
     const ex=el.querySelector('[data-f=dspEx]'); if(ex&&document.activeElement!==ex) ex.value=o.dsp.ex;
-    el.querySelector('.dspreset').style.display=o.dsp.auto?'none':'';
+    const rs=el.querySelector('.dspreset'); if(rs) rs.style.display=o.dsp.auto?'none':'';
   });
   // delivery-day cost
   const src = state.opts[state.costFrom]||state.opts[0];
@@ -930,9 +923,12 @@ function onClick(e){
   if(a.dataset.act==='rateReset'){ o.rateAuto=true; renderOpts(); }
   if(a.dataset.act==='dspReset'){ o.dsp.auto=true; renderOpts(); }
 }
-$('#dspPick').addEventListener('change',e=>{ const i=e.target.dataset.dsppick; if(i==null) return; state.opts[+i].dsp.on=e.target.checked; renderOpts(); });
-['#compare','#dspArea'].forEach(sel=>{ const n=$(sel); n.addEventListener('change',onChange); n.addEventListener('input',onInput); n.addEventListener('click',onClick); });
-$('#btnAddOpt').onclick=()=>{ const last=state.opts[state.opts.length-1]; state.opts.push(normOpt(last?clone(last):blankOpt(modelNames()[0]))); renderOpts(); $('#compare').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'}); };
+['#compare'].forEach(sel=>{ const n=$(sel); n.addEventListener('change',onChange); n.addEventListener('input',onInput); n.addEventListener('click',onClick); });
+$('#btnAddDsp').onclick=()=>{ const last=[...state.opts].reverse().find(o=>dspModel(o.model));
+  const o=normOpt(last?clone(last):blankOpt('City')); o.kind='dsp'; o.dsp.auto=true; o.ks=false; o.hl=false; o.rd={};
+  if(o.dsp.cust && !custOptions(o).includes(o.dsp.cust)) o.dsp.cust=CUST_TYPES[0];
+  state.opts.push(o); renderOpts(); $('#compare').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'}); };
+$('#btnAddOpt').onclick=()=>{ const last=state.opts[state.opts.length-1]; state.opts.push(normOpt(last?Object.assign(clone(last),{kind:''}):blankOpt(modelNames()[0]))); renderOpts(); $('#compare').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'}); };
 // pretty money format on blur
 document.addEventListener('focusout',e=>{
   if(e.target.classList?.contains('money')){ const v=num(e.target.value); e.target.value = v||e.target.dataset.f==='colorExtra'?fmt(v):''; update(); }
