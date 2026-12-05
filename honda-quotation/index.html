@@ -172,7 +172,12 @@
 
   .bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:10px}
   .cost td.k{width:auto}
-  .cost td.v{width:130px}
+  .cost td.v{width:110px}
+  .cost tr.hd td{font-size:12px;text-align:right;background:var(--tint);line-height:1.25}
+  .cost tr.hd .cm{font-size:10.5px;color:var(--muted);font-weight:400}
+  .cost td.v input{width:100%;box-sizing:border-box}
+  .cost td.hidden-opt{opacity:.4}
+  .bottom>.wide{grid-column:1/-1}
   .cost tr.minus td.v input{color:var(--green)}
   .cost tr.total td{background:var(--red);color:#fff;font-weight:800;font-size:15px}
   .cost tr.total td.k{color:#fff}
@@ -220,6 +225,7 @@
     .customer{margin-bottom:6px}
     .lists,.bottom,.compare{gap:8px}
     .compare{grid-template-columns:repeat(var(--pcols,2),minmax(0,1fr))}
+    .cost td.hidden-opt{display:none}
     .opt.hidden-opt,.dspsec.hidden-opt{display:none}
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
     .dspbar{display:none}
@@ -328,21 +334,10 @@
   <div class="bottom">
     <div data-secbox="cost">
       <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="cost" checked></label>ค่าใช้จ่ายในวันรับรถ</span>
-        <select id="costFrom" class="no-print" style="width:auto;color:#fff;background:rgba(255,255,255,.18);font-size:12px">
-          <option value="0">อิงแบบที่ 1</option><option value="1">อิงแบบที่ 2</option>
-        </select>
+        <span class="no-print" style="font-weight:400;font-size:12px">แยกตามแต่ละแบบ</span>
       </div>
       <div class="box">
-        <table class="cost">
-          <tr><td class="k">เงินดาวน์ <span class="src">(อัตโนมัติ)</span></td><td class="v"><input class="num" id="c_down" readonly></td><td class="u">บาท</td></tr>
-          <tr><td class="k">ค่าเบี้ยประกัน (รวม VAT 7%)</td><td class="v"><input class="num money" id="c_ins"></td><td class="u">บาท</td></tr>
-          <tr><td class="k">ค่าจดทะเบียน</td><td class="v"><input class="num money" id="c_reg"></td><td class="u">บาท</td></tr>
-          <tr><td class="k">อุปกรณ์ติดตั้งเพิ่มเติม</td><td class="v"><input class="num money" id="c_acc"></td><td class="u">บาท</td></tr>
-          <tr><td class="k">เงินต้น (B/G)</td><td class="v"><input class="num money" id="c_bg"></td><td class="u">บาท</td></tr>
-          <tr class="minus"><td class="k">หัก ส่วนลดพิเศษ</td><td class="v"><input class="num money" id="c_disc"></td><td class="u">บาท</td></tr>
-          <tr class="minus"><td class="k">หัก เงินจอง</td><td class="v"><input class="num money" id="c_book" value="5,000"></td><td class="u">บาท</td></tr>
-          <tr class="total"><td class="k">รวมทั้งสิ้นที่ชำระวันรับรถ</td><td class="v num" id="c_total">0</td><td class="u" style="color:#fff">บาท</td></tr>
-        </table>
+        <table class="cost" id="costTbl"></table>
       </div>
     </div>
     <div>
@@ -806,6 +801,20 @@ function dspCard(i){
      * ค่างวดช่วงขยายขึ้นอยู่กับดอกเบี้ย ณ วันทำสัญญาต่อขยาย · DSP 7 ปี ต้องดาวน์ 10% ขึ้นไป · ค่างวดเป็นประมาณการ เงื่อนไขตามสถาบันการเงิน</div>
   </div>`;
 }
+const COST_ROWS=[['ins','ค่าเบี้ยประกัน (รวม VAT 7%)'],['reg','ค่าจดทะเบียน'],['acc','อุปกรณ์ติดตั้งเพิ่มเติม'],['bg','เงินต้น (B/G)'],['disc','หัก ส่วนลดพิเศษ',1],['book','หัก เงินจอง',1]];
+function costOf(o){ if(!o.cost) o.cost=clone(state.cost||{book:'5,000'}); return o.cost; }
+function costTotal(o){ const c=costOf(o); return base(o).down+num(c.ins)+num(c.reg)+num(c.acc)+num(c.bg)-num(c.disc)-num(c.book); }
+function renderCost(){
+  const box=document.querySelector('[data-secbox=cost]'); box.classList.toggle('wide', state.opts.filter(o=>o.show).length>2 || state.opts.length>2);
+  const cols=state.opts.map((o,i)=>({o,i}));
+  const hc=({o})=>o.show?'':' class="hidden-opt"';
+  const cell=(o,i,k)=>{ const v=num(costOf(o)[k]); return `<td${hc({o})} class="v ${o.show?'':'hidden-opt'}"><input class="num money" data-ck="${k}" data-ci="${i}" value="${v?fmt(v):''}"></td>`; };
+  $('#costTbl').innerHTML=`
+    <tr class="hd"><td class="k"></td>${cols.map(({o,i})=>`<td class="v ${o.show?'':'hidden-opt'}"><b>แบบที่ ${i+1}</b><div class="cm">${esc(o.model)} ${esc(o.type)}</div></td>`).join('')}</tr>
+    <tr><td class="k">เงินดาวน์ <span class="src">(อัตโนมัติ)</span></td>${cols.map(({o,i})=>`<td class="v num ${o.show?'':'hidden-opt'}" data-cdown="${i}"></td>`).join('')}</tr>
+    ${COST_ROWS.map(([k,l,m])=>`<tr class="${m?'minus':''}"><td class="k">${l}</td>${cols.map(({o,i})=>cell(o,i,k)).join('')}</tr>`).join('')}
+    <tr class="total"><td class="k">รวมทั้งสิ้นที่ชำระวันรับรถ (บาท)</td>${cols.map(({o,i})=>`<td class="v num ${o.show?'':'hidden-opt'}" data-ctot="${i}"></td>`).join('')}</tr>`;
+}
 function renderOpts(){
   const c=$('#compare');
   state.opts.forEach(syncRates);
@@ -814,10 +823,7 @@ function renderOpts(){
   c.style.setProperty('--pcols', Math.min(shown,3));
   c.classList.toggle('c3', n>=3);
   c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
-  const sel=$('#costFrom');
-  if(state.costFrom>=n) state.costFrom=0;
-  sel.innerHTML=state.opts.map((o,i)=>`<option value="${i}" ${i===state.costFrom?'selected':''}>อิงแบบที่ ${i+1}</option>`).join('');
-  sel.style.display = n>1?'':'none';
+  renderCost();
   update();
 }
 function update(){
@@ -863,12 +869,9 @@ function update(){
     const rs=el.querySelector('.dspreset'); if(rs) rs.style.display=o.dsp.auto?'none':'';
   });
   // delivery-day cost
-  const src = state.opts[state.costFrom]||state.opts[0];
-  const d = base(src).down;
-  $('#c_down').value=fmt(d);
-  const c=state.cost;
-  const total = d+num(c.ins)+num(c.reg)+num(c.acc)+num(c.bg)-num(c.disc)-num(c.book);
-  $('#c_total').textContent=fmt(total);
+  const src = state.opts.find(o=>o.show)||state.opts[0];
+  state.opts.forEach((o,i)=>{ const d=document.querySelector(`[data-cdown="${i}"]`), t=document.querySelector(`[data-ctot="${i}"]`);
+    if(d) d.textContent=fmt(base(o).down); if(t) t.textContent=fmt(costTotal(o)); });
   $('#sigSale').textContent=(state.saleName||'').replace(/\s*\(.*\)\s*/g,' ').trim()||'................................';
   $('#ftName').textContent=(state.dealerName||'')+' · '+(state.dealerAddr||'').replace(/\s*\n\s*/g,' · ');
   document.title=`ใบเสนอราคา ${state.custName||''} ${src.model} ${src.type}`.trim();
@@ -976,8 +979,7 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
 const CLOSING_DEFAULT='ขอขอบพระคุณที่ให้ความไว้วางใจเลือกพิจารณารถยนต์ Honda\nสาขาแม่สอด ยินดีให้บริการและดูแลท่านอย่างดีที่สุด';
 const FIELDS=['closing','quoteNo','quoteDate','validDate','custName','custPhone','financeCo','dealerName','dealerAddr','saleName','salePhone','saleLine','remark'];
 FIELDS.forEach(id=>$('#'+id).addEventListener('input',e=>{state[id]=e.target.value; if(id==='quoteDate'){state.validDate=addDays(e.target.value,30);$('#validDate').value=state.validDate;} update();}));
-['ins','reg','acc','bg','disc','book'].forEach(k=>$('#c_'+k).addEventListener('input',e=>{state.cost[k]=e.target.value;update();}));
-$('#costFrom').onchange=e=>{state.costFrom=+e.target.value;update();};
+$('#costTbl').addEventListener('input',e=>{ const k=e.target.dataset.ck; if(!k) return; costOf(state.opts[+e.target.dataset.ci])[k]=e.target.value; update(); });
 
 function applySec(){
   document.querySelectorAll('[data-secbox]').forEach(el=>{
@@ -988,7 +990,6 @@ function applySec(){
 document.addEventListener('change',e=>{ const k=e.target.dataset?.sec; if(k){ state.sec[k]=e.target.checked; applySec(); } });
 function renderAll(){
   FIELDS.forEach(id=>$('#'+id).value=state[id]??'');
-  ['ins','reg','acc','bg','disc','book'].forEach(k=>{const v=num(state.cost[k]);$('#c_'+k).value=v?fmt(v):'';});
   Object.keys(state.lists).forEach(renderList);
   renderOpts(); applySec();
 }
