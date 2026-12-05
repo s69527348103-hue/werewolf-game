@@ -422,6 +422,14 @@ const R_WRV   = '10:1.39/2.19/2.99/3.49; 15:1.09/1.59/2.19/2.99; 20:0.39/0.99/1.
 const R_AVAN  = '20:2.29/2.39/2.69/3.09/3.49; 25:1.99/2.29/2.59/2.79/3.29; 30:1.85/2.15/2.45/2.65/-';
 // ดอกเบี้ยมาตรฐานจากชีต Normal vs DSP (ดาวน์ 25%): 48 งวด 2.25% / 60 งวด 2.49% — ไม่มีตารางรายรุ่นสำหรับ Accord / STEP WGN
 const R_STD   = '25:2.25/2.49';
+// แคมเปญพิเศษกรุงศรี HONDA (HON.2026.07/V01) — "ดอกเบี้ยนอกตาราง"  ดาวน์%:48/60/72/84[/90]  (ขั้น 0 = ดาวน์ 0%*-5%)
+const KS_TERMS = [48,60,72,84,90];
+const KS_T1 = '0:3.99/4.29/4.59/5.25; 10:3.29/3.69/3.79/4.69; 15:2.69/2.79/3.19/3.59; 20:2.29/2.39/2.69/3.09; 25:1.99/2.29/2.59/2.79';
+const KS_T2 = '0:4.05/4.35/4.65/5.25; 10:3.65/4.05/4.35/4.75; 15:3.15/3.35/3.75/4.25; 20:2.55/2.75/3.15/3.75; 25:2.35/2.59/2.99/3.55';
+const KS_T3 = '0:3.90/4.20/4.50/5.10/5.10; 10:3.50/3.90/4.20/4.60/4.60; 15:3.00/3.20/3.60/4.10/4.10; 20:2.40/2.60/3.00/3.60/3.60; 25:2.19/2.44/2.84/3.40/3.40';
+const KS_SW = '0:3.69/3.99/4.29/4.95; 10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
+const KS_MAP = {'HR-V':[KS_T1,1],'Civic':[KS_T1,1],'Accord':[KS_T1,1],'CR-V':[KS_T1,1],'e:N1':[KS_T1,1],'e:N2':[KS_T1,1],
+  'WR-V':[KS_T2,1],'BR-V':[KS_T2,1],'City':[KS_T3,0],'City Hatchback':[KS_T3,0],'STEP WGN':[KS_SW,0]};   // [ตาราง, ลด SG 0.10% ได้?]
 const R_EN2   = '10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
 
 const DEFAULT_MODELS = [
@@ -461,7 +469,8 @@ const DEFAULT_MODELS = [
   {model:'BR-V', type:'E', price:915000, colors:col(WH, MG, LS, BK), rates:''},
   {model:'BR-V', type:'EL', price:973000, colors:col(WH, MG, LS, BK), rates:''},
 ];
-const TERMS = [48,60,72,84,99];
+const TERMS = [48,60,72,84,90,99];
+const RT_TERMS = [48,60,72,84,99];   // ลำดับคอลัมน์ในตารางดอกเบี้ยปกติ
 const DEFAULT_RATES = {48:0.80, 60:1.25, 72:1.60, 84:1.99};
 
 /* ===== Double Smile Plan (DSP) — ตาม DSP Calculator (Version 26.06.2026) ===== */
@@ -529,18 +538,26 @@ function parseColors(s){return String(s).split(',').map(x=>x.trim()).filter(Bool
 const modelNames = ()=>[...new Set(models.map(m=>m.model))];
 
 /* ================= Rate tables ================= */
-function parseRateTable(str){
+function parseRateTable(str, terms=RT_TERMS){
   const out=[];
   String(str||'').split(';').forEach(seg=>{
     const [d,v]=seg.split(':'); if(v===undefined) return;
     const vals=v.split('/').map(x=>x.trim()); const row={};
-    TERMS.forEach((t,i)=>{ if(vals[i]!==undefined && vals[i]!=='' && vals[i]!=='-') row[t]=num(vals[i]); });
+    terms.forEach((t,i)=>{ if(vals[i]!==undefined && vals[i]!=='' && vals[i]!=='-') row[t]=num(vals[i]); });
     out.push({down:num(d),row});
   });
   return out.sort((a,b)=>a.down-b.down);
 }
 const curModel = o => models.find(m=>m.model===o.model&&m.type===o.type);
 function tableRates(o, downPct){
+  const ks = o.ks && KS_MAP[o.model];
+  if(ks){
+    const tbl=parseRateTable(ks[0],KS_TERMS); let pick=tbl[0];
+    tbl.forEach(t=>{ if(downPct+1e-6>=t.down) pick=t; });
+    const row={...pick.row};
+    if(o.ksSG && ks[1]) Object.keys(row).forEach(m=>row[m]=+(row[m]-0.10).toFixed(2));
+    return {tier:pick.down, row, below:false, ks:true};
+  }
   const tbl=parseRateTable(curModel(o)?.rates);
   if(!tbl.length) return {tier:null, row:{...defRates}, below:false};
   let pick=tbl[0];
@@ -550,7 +567,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {};
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false;
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -648,6 +665,11 @@ function optHTML(i){
     <tr><td class="k">บวก/ลด ยอดจัด <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="financeAdj" value="${o.financeAdj?fmt(o.financeAdj):''}" placeholder="0"></td><td class="u">บาท</td></tr>
     <tr class="finance ${o.fin?'':'off'}"><td class="k" style="color:inherit"><label class="finchk" title="ติ๊กเพื่อแสดงยอดจัด/ตารางค่างวดในใบเสนอราคา"><input type="checkbox" data-f="fin" ${o.fin?'checked':''}> ยอดจัดไฟแนนซ์</label></td><td class="num" data-o="finance"></td><td class="u">บาท</td></tr>
    </table>
+   <div class="dspbar ksbar" ${o.fin?'':'style="display:none"'}>
+     ${KS_MAP[o.model]?`<label title="แคมเปญพิเศษกรุงศรี HONDA (HON.2026.07/V01) — ไม่ร่วม Honda ช่วยผ่อน / Honda Loyalty"><input type="checkbox" data-f="ks" ${o.ks?'checked':''}> <b>ดอกเบี้ยนอกตาราง</b> <span class="muted">(แคมเปญพิเศษกรุงศรี)</span></label>`
+       + (o.ks&&KS_MAP[o.model][1]?` &nbsp;<label><input type="checkbox" data-f="ksSG" ${o.ksSG?'checked':''}> สมัครประกัน SG ลด 0.10%</label>`:'')
+       :`<span class="muted">ดอกเบี้ยนอกตาราง: ไม่มีรุ่นนี้ในแคมเปญกรุงศรี</span>`}
+   </div>
    <table class="ins" ${o.fin?'':'style="display:none"'}>
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
     ${terms.map(m=>`<tr data-m="${m}" class="${o.termOff[m]?'off':''}"><td><label class="finchk termchk" title="ติ๊กเพื่อแสดงงวดนี้ในใบเสนอราคา"><input type="checkbox" data-term="${m}" ${o.termOff[m]?'':'checked'}> ${m} งวด <span class="yr">(${+(m/12).toFixed(2)} ปี)</span></label></td>
@@ -726,7 +748,9 @@ function update(){
       a.textContent=fmt(x.inst);
     });
     const t=o._tier, tn=el.querySelector('[data-o=tier]');
-    tn.innerHTML = (t.tier==null? 'ดอกเบี้ยตั้งต้น (ไม่มีตารางของรุ่นนี้ — แก้ได้)' :
+    tn.innerHTML = t.ks ? `ดอกเบี้ยนอกตาราง (แคมเปญพิเศษกรุงศรี) ดาวน์ ${t.tier?t.tier+'%':'0%*-5%'}`+(o.ksSG&&KS_MAP[o.model]?.[1]?' · SG −0.10%':'')
+        + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>') :
+      (t.tier==null? 'ดอกเบี้ยตั้งต้น (ไม่มีตารางของรุ่นนี้ — แก้ได้)' :
         `อัตราตามตาราง ดาวน์ ${t.tier}%`+(t.below?` <b>(ดาวน์ต่ำกว่าตาราง)</b>`:''))
       + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>');
     el.querySelector('.tag').textContent='· '+o.model+' '+o.type;
@@ -772,6 +796,7 @@ function onChange(e){
   else if(f==='show'){ o.show=e.target.checked; renderOpts(); }
   else if(e.target.dataset.term){ const m=e.target.dataset.term; o.termOff[m]=!e.target.checked; e.target.closest('tr').classList.toggle('off',o.termOff[m]); }
   else if(f==='fin'){ o.fin=e.target.checked; renderOpts(); }
+  else if(f==='ks'||f==='ksSG'){ o[f]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
   else if(e.target.dataset.dspext){ o.dsp.ext[e.target.dataset.dspext]=+e.target.value; update(); }
