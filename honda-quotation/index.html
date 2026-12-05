@@ -74,6 +74,9 @@
   .tiernote a,.dspnote a{color:var(--ink)}
   .dspbar{padding:5px 8px;border-top:1px solid var(--line);background:var(--tint);font-size:13px}
   .dspbar input{width:auto;accent-color:var(--ink);vertical-align:-2px}
+  #dspPick{margin-top:10px}
+  .dsppick{display:flex;flex-wrap:wrap;gap:6px 22px;padding:7px 10px;font-size:13.5px}
+  .dsppick label{cursor:pointer} .dsppick input{width:auto;accent-color:var(--ink);vertical-align:-2px}
   .rdbar{padding:4px 8px;border-top:1px solid var(--line);font-size:12.5px}
   .rdbar .rdhd{font-weight:600;font-size:12px;color:var(--muted)}
   .rdbar label{display:block;cursor:pointer;padding:1px 0}
@@ -293,6 +296,7 @@
   </div>
 
   <div class="compare" id="compare"></div>
+  <div id="dspPick" class="no-print"></div>
   <div id="dspArea"></div>
 
   <div class="gifts-wrap" data-secbox="gifts">
@@ -767,21 +771,17 @@ function optHTML(i){
       <td class="num big" data-o="inst${m}"></td></tr>`).join('')}
     <tr><td colspan="3" class="tiernote" data-o="tier"></td></tr>
    </table>
-   <div class="dspbar ${o.dsp.on?'':'no-print'}" ${o.fin?'':'style="display:none"'}>
-     ${o._dspOk?`<label><input type="checkbox" data-f="dspOn" ${o.dsp.on?'checked':''}> โปรผ่อนพิเศษ <b>Double Smile Plan (DSP)</b></label>`
-              :`<span class="muted">Double Smile Plan: ไม่มีรุ่นนี้ในตาราง DSP</span>`}
-   </div>
    </div></div>`;
 }
 function dspSection(i){
   const o=state.opts[i];
-  if(!(o.fin&&o.dsp.on&&o._dspOk)) return '';
+  if(!(o.dsp.on&&o._dspOk)) return '';
   const td=f=>DSP_TERMS.map(n=>`<td class="num">${f(n)}</td>`).join('');
   const sp=h=>`<td colspan="3" class="num">${h}</td>`;
   const sub=t=>`<tr class="sub"><td colspan="4">${t}</td></tr>`;
   const S=k=>n=>`<span data-d="${k}${n}"></span>`;
   const rin=(kind)=>n=>o.dsp[kind][n]==null?'-':`<input class="num rate" data-dsp${kind}="${n}" value="${o.dsp[kind][n]}">`;
-  return `<div class="dspsec ${o.show?'':'hidden-opt'}" data-i="${i}">
+  return `<div class="dspsec" data-i="${i}">
    <div class="sec-title"><span>โปรผ่อนพิเศษ Double Smile Plan (DSP) <span class="tag2"></span></span>
      <span class="no-print"><a href="#" class="dspreset" data-act="dspReset" style="display:none">↺ ใช้อัตราตามตาราง DSP</a></span></div>
    <div class="box"><table class="dsp2">
@@ -816,6 +816,10 @@ function renderOpts(){
   c.style.setProperty('--pcols', Math.min(shown,3));
   c.classList.toggle('c3', n>=3);
   c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
+  $('#dspPick').innerHTML=`<div class="sec-title"><span>โปรผ่อนพิเศษ Double Smile Plan (DSP)</span><span style="font-weight:400;font-size:12px">ติ๊กเลือกแบบที่ต้องการแสดงตาราง DSP</span></div>
+    <div class="box dsppick">${state.opts.map((o,i)=>o._dspOk
+      ?`<label><input type="checkbox" data-dsppick="${i}" ${o.dsp.on?'checked':''}> แบบที่ ${i+1} · ${esc(o.model)} ${esc(o.type)}</label>`
+      :`<span class="muted">แบบที่ ${i+1} · ${esc(o.model)} — ไม่มีรุ่นนี้ในตาราง DSP</span>`).join('')}</div>`;
   $('#dspArea').innerHTML=state.opts.map((_,i)=>dspSection(i)).join('');
   const sel=$('#costFrom');
   if(state.costFrom>=n) state.costFrom=0;
@@ -926,6 +930,7 @@ function onClick(e){
   if(a.dataset.act==='rateReset'){ o.rateAuto=true; renderOpts(); }
   if(a.dataset.act==='dspReset'){ o.dsp.auto=true; renderOpts(); }
 }
+$('#dspPick').addEventListener('change',e=>{ const i=e.target.dataset.dsppick; if(i==null) return; state.opts[+i].dsp.on=e.target.checked; renderOpts(); });
 ['#compare','#dspArea'].forEach(sel=>{ const n=$(sel); n.addEventListener('change',onChange); n.addEventListener('input',onInput); n.addEventListener('click',onClick); });
 $('#btnAddOpt').onclick=()=>{ const last=state.opts[state.opts.length-1]; state.opts.push(normOpt(last?clone(last):blankOpt(modelNames()[0]))); renderOpts(); $('#compare').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'}); };
 // pretty money format on blur
