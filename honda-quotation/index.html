@@ -418,7 +418,7 @@ const DEFAULT_LOGO = `<svg viewBox="160 70 220 160" xmlns="http://www.w3.org/200
   <path fill="#fff" d="M170 77 L190 80 C203 118 222 150 270 150 C318 150 337 118 350 80 L370 77 L346 219 L322 217 C311 196 302 190 270 190 C238 190 229 196 218 217 L194 219 Z"/>
 </svg>`;
 
-const PRICE_VERSION = '2026-12-05 (r7)';   // ราคา/ค่าสี/ดอกเบี้ย ตามไฟล์ราคาโชว์รูม + ประกาศราคา City / Avancier
+const PRICE_VERSION = '2026-12-09 (r8)';   // ราคา/ค่าสี/ดอกเบี้ย ตามไฟล์ราคาโชว์รูม + ประกาศราคา City / Avancier
 // ค่าสี: "ชื่อสี:ค่าสีเพิ่ม" — สีที่ไม่มีค่าสีเพิ่ม ตั้งไว้ 0
 const WH='ขาวแพลทินัม (มุก)', BK='ดำคริสตัล (มุก)', MG='เทาเมทิเออรอยด์ (เมทัลลิก)', LS='เงินลูนาร์ (เมทัลลิก)',
       RD='แดงอิกไนต์ (เมทัลลิก)', CB='น้ำเงินแคนยอนริเวอร์ (เมทัลลิก)', UG='เทาเออร์เบิน (มุก)';
@@ -453,14 +453,19 @@ const AVAN     = col(LS, BK+':10000', 'โรสโกลด์ (เมทัล
                      UG+' / หลังคาดำ (ทูโทน):18000', WH+' / หลังคาดำ (ทูโทน):22000');
 
 // ตารางดอกเบี้ย (Flat %/ปี) — "ดาวน์%:48/60/72/84[/99]" คั่นแต่ละขั้นด้วย ;  (ใช้ - ถ้าไม่มีงวดนั้น)
-const R_CITY  = '10:3.35/3.75/4.05/4.45; 15:2.85/3.05/3.45/3.95; 20:2.25/2.45/2.85/3.45; 25:1.69/2.29/2.69/3.25';
+// ตาราง SP133/26 (จอง 1 พ.ย.–31 ธ.ค. 2569 รับรถภายใน 31 ม.ค. 2570) — ทางเลือกที่ 1 ของแต่ละรุ่น
+const R_CITY  = '0:3.75/4.05/4.35/4.95; 10:3.35/3.75/4.05/4.45; 15:2.85/3.05/3.45/3.95; 20:2.25/2.45/2.85/3.45; 25:1.69/2.29/2.69/3.25';
 const R_HRV27_E = '0:3.45/3.85/4.25/4.79; 10:3.09/3.59/3.89/4.19; 15:2.49/2.85/3.29/3.69; 20:1.89/2.29/2.69/3.19; 25:0.99/1.99/2.45/2.99';
 const R_HRV27   = '0:2.19/2.79/3.39/3.89; 10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.89/2.59; 25:0/0.79/1.49/2.19';
-const R_HRV_E = '10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.89/2.59; 25:0/0.79/1.49/2.19';
-const R_HRV_EL= '10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/0.79/1.49/2.19; 25:0/0.79/1.49/2.19';
-const R_HRV_RS= '10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.88/2.59; 25:0/0.79/1.49/2.19';
-const R_CIVIC = '10:3.19/3.59/3.69/4.59; 15:2.59/2.69/3.09/3.49; 20:2.19/2.29/2.59/3.09; 25:1.89/2.19/2.49/2.69';
-const R_CRV   = '10:3.09/3.59/3.69/4.19; 15:2.49/2.69/3.09/3.49; 20:1.89/2.29/2.59/2.99; 25:0.99/1.99/2.45/2.69';
+const R_0PCT  = '0:2.19/2.79/3.39/3.89; 10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.89/2.59; 25:0/0.79/1.49/2.19';  // Civic EL+/RS, HR-V, e:N2
+const R_CITY099 = '0:3.45/3.85/4.25/4.79; 10:3.09/3.59/3.89/4.19; 15:2.49/2.85/3.29/3.69; 20:1.89/2.29/2.69/3.19; 25:0.99/1.99/2.45/2.99';
+const R_HRV_E = '0:2.19/2.79/3.39/3.89; 10:1.69/2.39/3.19/3.69; 15:1.29/1.79/2.39/3.19; 20:0.59/1.19/1.89/2.59; 25:0/0.79/1.49/2.19';
+const R_HRV_EL= R_0PCT;
+const R_HRV_RS= R_0PCT;
+const R_CIVIC = '0:3.89/4.19/4.49/5.15; 10:3.19/3.59/3.69/4.59; 15:2.59/2.69/3.09/3.49; 20:2.19/2.29/2.59/2.99; 25:1.89/2.19/2.49/2.69';
+const R_CRV   = '0:2.95/3.35/3.75/4.29; 10:2.59/3.09/3.39/3.79; 15:2.29/2.35/2.79/3.29; 20:1.69/2.09/2.39/2.79; 25:0/1.49/1.95/2.49';  // CR-V / Accord ทางเลือก 1
+const R_CRV099= '0:3.45/3.85/4.25/4.79; 10:3.09/3.59/3.69/4.19; 15:2.49/2.69/3.09/3.49; 20:1.89/2.29/2.59/2.99; 25:0.99/1.99/2.45/2.69';  // CR-V ทางเลือก 2 (HLTC)
+const R_STEP  = '0:3.69/3.99/4.29/4.95; 10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
 const R_WRV   = '10:1.39/2.19/2.99/3.49; 15:1.09/1.59/2.19/2.99; 20:0.39/0.99/1.69/2.39; 25:0/0.59/1.29/1.99';
 const R_AVAN  = '20:2.29/2.39/2.69/3.09/3.49; 25:1.99/2.29/2.59/2.79/3.29; 30:1.85/2.15/2.45/2.65/-';
 // ดอกเบี้ยมาตรฐานจากชีต Normal vs DSP (ดาวน์ 25%): 48 งวด 2.25% / 60 งวด 2.49% — ไม่มีตารางรายรุ่นสำหรับ Accord / STEP WGN
@@ -473,7 +478,7 @@ const KS_T3 = '0:3.90/4.20/4.50/5.10/5.10; 10:3.50/3.90/4.20/4.60/4.60; 15:3.00/
 const KS_SW = '0:3.69/3.99/4.29/4.95; 10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
 const KS_MAP = {'HR-V':[KS_T1,1],'All New HR-V 2027':[KS_T1,1],'Civic':[KS_T1,1],'Accord':[KS_T1,1],'CR-V':[KS_T1,1],'e:N1':[KS_T1,1],'e:N2':[KS_T1,1],
   'WR-V':[KS_T2,1],'BR-V':[KS_T2,1],'City':[KS_T3,0],'City Hatchback':[KS_T3,0],'STEP WGN':[KS_SW,0]};   // [ตาราง, ลด SG 0.10% ได้?]
-const R_EN2   = '10:2.99/3.39/3.49/4.39; 15:2.39/2.49/2.89/3.29; 20:1.99/2.09/2.39/2.79; 25:1.69/1.99/2.29/2.49';
+const R_EN2   = R_0PCT;
 
 const DEFAULT_MODELS = [
   {model:'City', type:'S', price:599000, colors:CITY, rates:R_CITY},
@@ -494,8 +499,8 @@ const DEFAULT_MODELS = [
   {model:'All New HR-V 2027', type:'HRC TRAILSPORT', price:1127000, colors:HRV_TS, rates:R_HRV27},
   {model:'All New HR-V 2027', type:'e:HEV RS', price:1207000, colors:HRV_RS, rates:R_HRV27},
   {model:'Civic', type:'e:HEV EL', price:949000, colors:CIVIC, rates:R_CIVIC},
-  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:CIVIC, rates:R_HRV_E},
-  {model:'Civic', type:'e:HEV RS', price:1259000, colors:CIVIC_RS, rates:R_HRV_E},
+  {model:'Civic', type:'e:HEV EL+', price:1109000, colors:CIVIC, rates:R_0PCT},
+  {model:'Civic', type:'e:HEV RS', price:1259000, colors:CIVIC_RS, rates:R_0PCT},
   {model:'Civic Type R', type:'Type R', price:3990000, colors:col('ขาวแชมเปียนชิป', BK, 'แดงเรซซิ่ง', 'น้ำเงินโซนิค (มุก)'), rates:''},
   {model:'CR-V', type:'2.0 e:HEV E (2WD 5 ที่นั่ง)', price:1409000, colors:CRV, rates:R_CRV},
   {model:'CR-V', type:'2.0 e:HEV ES (2WD 5 ที่นั่ง)', price:1559000, colors:CRV, rates:R_CRV},
@@ -503,11 +508,11 @@ const DEFAULT_MODELS = [
   {model:'CR-V', type:'2.0 e:HEV RS (2WD 5 ที่นั่ง)', price:1669000, colors:CRV, rates:R_CRV},
   {model:'CR-V', type:'2.0 e:HEV RS (4WD 5 ที่นั่ง)', price:1749000, colors:CRV, rates:R_CRV},
   {model:'CR-V', type:'e:HEV HRC TrailSport', price:1799000, colors:col(UG), rates:''},
-  {model:'Accord', type:'e:HEV E', price:1479000, colors:ACCORD, rates:R_STD},
-  {model:'Accord', type:'e:HEV EL', price:1629000, colors:ACCORD, rates:R_STD},
-  {model:'Accord', type:'e:HEV RS', price:1764000, colors:ACCORD, rates:R_STD},
+  {model:'Accord', type:'e:HEV E', price:1479000, colors:ACCORD, rates:R_CRV},
+  {model:'Accord', type:'e:HEV EL', price:1629000, colors:ACCORD, rates:R_CRV},
+  {model:'Accord', type:'e:HEV RS', price:1764000, colors:ACCORD, rates:R_CRV},
   {model:'Avancier', type:'RS 4WD', price:1889000, colors:AVAN, rates:R_AVAN},
-  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:col(WH, 'ดำทไวไลต์มิสต์ (มุก):10000'), rates:R_STD},
+  {model:'STEP WGN', type:'e:HEV SPADA', price:1780000, colors:col(WH, 'ดำทไวไลต์มิสต์ (มุก):10000'), rates:R_STEP},
   {model:'e:N1', type:'EV', price:1199000, colors:col(MG, BK, WH+':4000'), rates:''},
   {model:'e:N2', type:'EV', price:1429000, colors:col(MG, BK, 'ขาวไดมอนด์ดัสต์ (มุก):4000'), rates:R_EN2},
   {model:'Super-ONE', type:'EV', price:990000, colors:col('เทาลูมินัส หลังคาดำ (ทูโทน)'), rates:''},
@@ -548,16 +553,57 @@ const ACC_MAP = {'All New HR-V 2027':[
 const accList = o => (ACC_MAP[o.model]||[]).filter(a=>!a.types||a.types.includes(o.type));
 const accPrice = a => Math.round(a.price*VAT);
 const accSum = o => accList(o).reduce((t,a)=>t+(o.acc?.[a.k]?accPrice(a):0),0);
-const promoList = o => MODEL_PROMOS[o.model+'|'+o.type] || [];
+// ทางเลือกโปรโมชั่นตาม SP133/26 — rates = ตารางดอกเบี้ยของทางเลือกนั้น (ถ้าต่างจากทางเลือก 1) · std = ไม่มีดอกเบี้ยพิเศษ · noG2G = ใช้ร่วม Gen to Gen / ลูกค้าในพื้นที่ไม่ได้
+const BAT = 'รับประกันแบตเตอรี่ไฮบริดปีที่ 6-10 (รวม 10 ปี) ทุกทางเลือก';
+const HEC5 = 'Honda Exclusive Care 5 ปี · '+BAT;
+const CITY_P = [
+  {label:'[ราคาช่วงแนะนำ] ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี', cash:0, note:BAT},
+  {label:'[ราคาช่วงแนะนำ] ทางเลือกที่ 2: Service e-coupon มูลค่า 6,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:0, note:BAT, std:true},
+  {label:'[ราคาช่วงแนะนำ] ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 12,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:12000, note:BAT, std:true, noG2G:true},
+  {label:'[ราคาปกติ] ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 20,000 บาท', cash:20000, note:BAT},
+  {label:'[ราคาปกติ] ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 1.69% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:BAT},
+  {label:'[ราคาปกติ] ทางเลือกที่ 3: ดอกเบี้ยพิเศษ 0.99% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 8,000 บาท', cash:8000, rates:R_CITY099, note:BAT},
+  {label:'[ราคาปกติ] ทางเลือกที่ 4: ค่าช่วยเหลือการขาย 26,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:26000, note:BAT, std:true}];
+const CIVIC_P = [
+  {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี', cash:0, note:HEC5},
+  {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 35,000 บาท', cash:35000, note:BAT},
+  {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 90,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:90000, note:BAT, std:true}];
+const CRV_P = hunt => [
+  {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี'+(hunt?' และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)':''), cash:0, note:HEC5},
+  {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0.99% พร้อม Honda Exclusive Care 5 ปี + ฟรีค่าแรงค่าอะไหล่เช็กระยะ 2 ปี หรือ 40,000 กม.'+(hunt?' และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)':''), cash:0, rates:R_CRV099, note:'เฉพาะ ฮอนด้า ลีสซิ่ง (HLTC) · '+BAT},
+  {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 110,000 บาท พร้อมฟรีประกันภัย '+(hunt?'2':'1')+' ปี', cash:110000, note:BAT, std:true}];
+Object.assign(MODEL_PROMOS, {
+  'City':CITY_P, 'City Hatchback':CITY_P,
+  'Civic|e:HEV EL+':CIVIC_P, 'Civic|e:HEV RS':CIVIC_P,
+  'Civic|e:HEV EL':[
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.89% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:BAT},
+    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 50,000 บาท', cash:50000, note:BAT, std:true}],
+  'HR-V':[
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)', cash:0, note:HEC5},
+    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 90,000 บาท ฟรีประกันภัย 2 ปี', cash:90000, note:BAT, std:true},
+    {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 140,000 บาท', cash:140000, note:BAT, std:true}],
+  'Accord':[
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี', cash:0, note:HEC5},
+    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 110,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:110000, note:BAT, std:true}],
+  'CR-V':CRV_P(false), 'CR-V|2.0 e:HEV HuNT (2WD 5 ที่นั่ง)':CRV_P(true), 'CR-V|e:HEV HRC TrailSport':[],
+  'e:N2':[
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% ฟรีประกันภัย 1 ปี Honda Ultimate Care ฟรีโฮมชาร์จเจอร์พร้อมติดตั้ง และค่าช่วยเหลือการขาย 200,000 บาท', cash:200000, note:'รับประกันแบตเตอรี่ EV 8 ปี หรือ 160,000 กม.'},
+    {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0% สูงสุด 84 เดือน (ดาวน์ 25%) ฟรีประกันภัย 2 ปี Honda Ultimate Care ฟรีค่าแรงค่าอะไหล่เช็กระยะ 7 ปี หรือ 140,000 กม. ฟรีโฮมชาร์จเจอร์', cash:0, rates:'25:-/-/-/0', note:'เฉพาะ ฮอนด้า ลีสซิ่ง (HLTC) · ดาวน์ 25% ผ่อน 84 งวดเท่านั้น'},
+    {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 330,000 บาท และ Honda Ultimate Care', cash:330000, note:'รับประกันแบตเตอรี่ EV 8 ปี หรือ 160,000 กม.', std:true, noG2G:true}],
+  'STEP WGN':[
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และ Honda Ultimate Care', cash:0, note:BAT},
+    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 40,000 บาท พร้อม Honda Ultimate Care', cash:40000, note:BAT, std:true, noG2G:true}]
+});
+const promoList = o => MODEL_PROMOS[o.model+'|'+o.type] || MODEL_PROMOS[o.model] || [];
 const promoCur  = o => promoList(o)[o.promo|0];
 // แคมเปญพิเศษ Honda Gen to Gen privilege #Honda จากรุ่นสู่รุ่น (จอง 2–31 ธ.ค. 2569 รับรถภายใน 28 ก.พ. 2570)
 // [ครอบครองรถฮอนด้า 1 คัน, 2 คันขึ้นไป] — นับรวมรถของครอบครัวได้ (บิดา มารดา พี่น้อง สามี ภรรยา บุตร)
-const G2G = {'City':[8000,10000],'City Hatchback':[8000,10000],'Civic':[10000,15000],'All New HR-V 2027':[10000,15000],
+const G2G = {'City':[8000,10000],'City Hatchback':[8000,10000],'Civic':[10000,15000],'HR-V':[10000,15000],'All New HR-V 2027':[10000,15000],
   'Accord':[25000,30000],'CR-V':[25000,30000]};
-const g2gAmt = o => { const t=G2G[o.model], n=+(o.pr?.gen===true?1:o.pr?.gen)||0; return t&&n?t[Math.min(n,2)-1]:0; };
+const g2gAmt = o => { if(promoCur(o)?.noG2G) return 0; const t=G2G[o.model], n=+(o.pr?.gen===true?1:o.pr?.gen)||0; return t&&n?t[Math.min(n,2)-1]:0; };
 const PROMOS = [      // โปรส่วนลดเงินสด (ติ๊กเลือก) — หักจากราคารถ
   {k:'local', label:'ลูกค้าในพื้นที่', v:10000}];
-const prSum = o => g2gAmt(o) + PROMOS.reduce((a,d)=>a+(o.pr?.[d.k]?d.v:0),0);
+const prSum = o => g2gAmt(o) + (promoCur(o)?.noG2G?0:PROMOS.reduce((a,d)=>a+(o.pr?.[d.k]?d.v:0),0));
 const RATE_DISC = [   // ส่วนลดดอกเบี้ยเพิ่มเติม (ติ๊กเลือก) — หักจากอัตราดอกเบี้ยทุกงวด
   {k:'first', label:'ชำระค่างวดแรกในวันรับรถ', v:0.10},
   {k:'job',   label:'อาชีพพนักงานเงินเดือน / ข้าราชการ', v:0.10},
@@ -652,7 +698,7 @@ function tableRates(o, downPct){
     if(o.ksSG && ks[1]) Object.keys(row).forEach(m=>row[m]=+(row[m]-0.10).toFixed(2));
     return {tier:pick.down, row, below:false, ks:true};
   }
-  const tbl=parseRateTable(curModel(o)?.rates);
+  const tbl=parseRateTable(promoCur(o)?.rates ?? curModel(o)?.rates);
   if(!tbl.length) return {tier:null, row:{...defRates}, below:false};
   let pick=tbl[0];
   tbl.forEach(t=>{ if(downPct+1e-6>=t.down) pick=t; });
@@ -757,7 +803,7 @@ function optHTML(i){
     <tr><td class="k">ส่วนลดจากราคารถ <span style="font-size:11px">(ถ้ามี)</span></td><td><input class="num money" data-f="disc" value="${o.disc?fmt(o.disc):''}" placeholder="0"></td><td class="u">บาท</td></tr>
     ${accList(o).length?`<tr class="prrow accrow ${accSum(o)?'':'none'}"><td colspan="3"><div class="acchd">อุปกรณ์ตกแต่ง HRC <span>(ราคารวม VAT 7%)</span></div>${accList(o).map(a=>`<label class="${o.acc[a.k]?'on':''}"><span><input type="checkbox" data-acc="${a.k}" ${o.acc[a.k]?'checked':''}><span class="ck">✓</span> ${esc(a.label)}</span><b>+${fmt(accPrice(a))}</b></label>`).join('')}
       ${accSum(o)?`<div class="accsum">รวมอุปกรณ์ตกแต่ง <b>+${fmt(accSum(o))}</b> บาท (บวกเข้าราคารวม)</div>`:''}</td></tr>`:''}
-    <tr class="prrow ${prSum(o)?'':'none'}"><td class="k">โปรส่วนลดพิเศษ</td><td colspan="2">${G2G[o.model]?`<div class="g2g ${g2gAmt(o)?'on':''}"><select data-g2g class="no-print"><option value="0">Gen to Gen: ไม่ใช้</option>${[1,2].map(n=>`<option value="${n}" ${g2gAmt(o)&&Math.min(+(o.pr.gen===true?1:o.pr.gen),2)===n?'selected':''}>Gen to Gen: มีรถ ${n===1?'1 คัน':'2 คัน+'} −${fmt(G2G[o.model][n-1])}</option>`).join('')}</select><span class="g2gp">✓ Gen to Gen privilege (ครอบครองรถฮอนด้า ${+(o.pr.gen===true?1:o.pr.gen)>=2?'2 คันขึ้นไป':'1 คัน'}) <b>−${fmt(g2gAmt(o))}</b> บาท</span></div>`:''}${PROMOS.map(d=>`<label class="${o.pr[d.k]?'on':''}"><input type="checkbox" data-pr="${d.k}" ${o.pr[d.k]?'checked':''}><span class="ck">✓</span> ${d.label} <b>−${fmt(d.v)}</b> บาท</label>`).join('')}</td></tr>
+    <tr class="prrow ${prSum(o)?'':'none'}"><td class="k">โปรส่วนลดพิเศษ</td><td colspan="2">${promoCur(o)?.noG2G?'<span class="muted no-print" style="font-size:12px">ทางเลือกโปรนี้ใช้ร่วม Gen to Gen / ลูกค้าในพื้นที่ไม่ได้</span>':''}${G2G[o.model]&&!promoCur(o)?.noG2G?`<div class="g2g ${g2gAmt(o)?'on':''}"><select data-g2g class="no-print"><option value="0">Gen to Gen: ไม่ใช้</option>${[1,2].map(n=>`<option value="${n}" ${g2gAmt(o)&&Math.min(+(o.pr.gen===true?1:o.pr.gen),2)===n?'selected':''}>Gen to Gen: มีรถ ${n===1?'1 คัน':'2 คัน+'} −${fmt(G2G[o.model][n-1])}</option>`).join('')}</select><span class="g2gp">✓ Gen to Gen privilege (ครอบครองรถฮอนด้า ${+(o.pr.gen===true?1:o.pr.gen)>=2?'2 คันขึ้นไป':'1 คัน'}) <b>−${fmt(g2gAmt(o))}</b> บาท</span></div>`:''}${promoCur(o)?.noG2G?'':PROMOS.map(d=>`<label class="${o.pr[d.k]?'on':''}"><input type="checkbox" data-pr="${d.k}" ${o.pr[d.k]?'checked':''}><span class="ck">✓</span> ${d.label} <b>−${fmt(d.v)}</b> บาท</label>`).join('')}</td></tr>
     <tr class="price"><td class="k">ราคารวม</td><td class="num" data-o="total"></td><td class="u">บาท</td></tr>
     <tr><td class="k"><div class="downwrap">เงินดาวน์ <input class="num pct" data-f="downPct" value="" placeholder="%">%</div></td>
         <td><input class="num money" data-f="downAmt" value=""></td><td class="u">บาท</td></tr>
