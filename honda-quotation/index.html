@@ -557,13 +557,10 @@ const accSum = o => accList(o).reduce((t,a)=>t+(o.acc?.[a.k]?accPrice(a):0),0);
 const BAT = 'รับประกันแบตเตอรี่ไฮบริดปีที่ 6-10 (รวม 10 ปี) ทุกทางเลือก';
 const HEC5 = 'Honda Exclusive Care 5 ปี · '+BAT;
 const CITY_P = [
-  {label:'[ราคาช่วงแนะนำ] ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี', cash:0, note:BAT},
-  {label:'[ราคาช่วงแนะนำ] ทางเลือกที่ 2: Service e-coupon มูลค่า 6,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:0, note:BAT, std:true},
-  {label:'[ราคาช่วงแนะนำ] ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 12,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:12000, note:BAT, std:true, noG2G:true},
-  {label:'[ราคาปกติ] ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 20,000 บาท', cash:20000, note:BAT},
-  {label:'[ราคาปกติ] ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 1.69% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:BAT},
-  {label:'[ราคาปกติ] ทางเลือกที่ 3: ดอกเบี้ยพิเศษ 0.99% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 8,000 บาท', cash:8000, rates:R_CITY099, note:BAT},
-  {label:'[ราคาปกติ] ทางเลือกที่ 4: ค่าช่วยเหลือการขาย 26,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:26000, note:BAT, std:true}];
+  {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 20,000 บาท', cash:20000, note:BAT},
+  {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 1.69% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:BAT},
+  {label:'ทางเลือกที่ 3: ดอกเบี้ยพิเศษ 0.99% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 8,000 บาท', cash:8000, rates:R_CITY099, note:BAT},
+  {label:'ทางเลือกที่ 4: ค่าช่วยเหลือการขาย 26,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:26000, note:BAT, std:true}];
 const CIVIC_P = [
   {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี', cash:0, note:HEC5},
   {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 35,000 บาท', cash:35000, note:BAT},
@@ -595,7 +592,7 @@ Object.assign(MODEL_PROMOS, {
     {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 40,000 บาท พร้อม Honda Ultimate Care', cash:40000, note:BAT, std:true, noG2G:true}]
 });
 const promoList = o => MODEL_PROMOS[o.model+'|'+o.type] || MODEL_PROMOS[o.model] || [];
-const promoCur  = o => promoList(o)[o.promo|0];
+const promoCur  = o => { const l=promoList(o); return l[o.promo|0] || l[0]; };
 // แคมเปญพิเศษ Honda Gen to Gen privilege #Honda จากรุ่นสู่รุ่น (จอง 2–31 ธ.ค. 2569 รับรถภายใน 28 ก.พ. 2570)
 // [ครอบครองรถฮอนด้า 1 คัน, 2 คันขึ้นไป] — นับรวมรถของครอบครัวได้ (บิดา มารดา พี่น้อง สามี ภรรยา บุตร)
 const G2G = {'City':[8000,10000],'City Hatchback':[8000,10000],'Civic':[10000,15000],'HR-V':[10000,15000],'All New HR-V 2027':[10000,15000],
