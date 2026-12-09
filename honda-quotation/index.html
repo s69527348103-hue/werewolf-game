@@ -734,7 +734,7 @@ function newState(){
 
 /* ================= Calculation ================= */
 function base(o){
-  const total = Math.max(0, o.price + (o.colorExtra||0) - (o.disc||0) - prSum(o) - (promoCur(o)?.cash||0) + accSum(o));
+  const total = Math.max(0, o.price + (o.colorExtra||0) - (o.disc||0) - prSum(o) + accSum(o));   // ค่าช่วยเหลือการขาย (promo cash) ไม่หักจากราคา — เซลล์คิดแยกเอง
   const down = o.downMode==='pct' ? total*o.downPct/100 : o.downAmt;
   const finance = Math.max(0,total - down + (o.financeAdj||0));
   const downPct = total? down/total*100 : 0;
@@ -793,7 +793,7 @@ function optHTML(i){
     <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().filter(n=>o.kind!=='dsp'||dspModel(n)).map(n=>`<option ${n===o.model?'selected':''}>${esc(n)}</option>`).join('')}</select></td></tr>
     <tr><td class="k">แบบ / Type</td><td colspan="2"><select data-f="type">${types.map(t=>`<option ${t.type===o.type?'selected':''}>${esc(t.type)}</option>`).join('')}</select></td></tr>
     ${promoList(o).length?`<tr class="promorow ${o.promoPrint?'':'pp-off'}"><td class="k">โปรโมชั่น<label class="no-print ppchk" title="ติ๊กเพื่อแสดงทางเลือกโปรโมชั่นในใบเสนอราคา/PDF"><input type="checkbox" data-f="promoPrint" ${o.promoPrint?'checked':''}> แสดงตอนพิมพ์</label></td><td colspan="2"><select data-f="promo">${promoList(o).map((p,j)=>`<option value="${j}" ${j===(o.promo|0)?'selected':''}>${esc(p.label)}</option>`).join('')}</select>
-      <div class="promonote">${esc(promoCur(o)?.note||'')}${promoCur(o)?.cash?`<br>ค่าช่วยเหลือการขาย <b>−${fmt(promoCur(o).cash)}</b> บาท (หักจากราคารวม)`:''}${promoCur(o)?.std?'<br><span class="no-print" style="color:#b00">* ทางเลือกนี้ไม่ได้ดอกเบี้ยพิเศษ — กรุณาแก้อัตราดอกเบี้ยเป็นอัตราปกติ หรือติ๊ก "ดอกเบี้ยนอกตาราง"</span>':''}</div></td></tr>`:''}
+      <div class="promonote">${esc(promoCur(o)?.note||'')}${promoCur(o)?.cash?`<br>ค่าช่วยเหลือการขาย ${fmt(promoCur(o).cash)} บาท (ไม่ได้หักจากราคารวม)`:''}${promoCur(o)?.std?'<br><span class="no-print" style="color:#b00">* ทางเลือกนี้ไม่ได้ดอกเบี้ยพิเศษ — กรุณาแก้อัตราดอกเบี้ยเป็นอัตราปกติ หรือติ๊ก "ดอกเบี้ยนอกตาราง"</span>':''}</div></td></tr>`:''}
     <tr><td class="k">สี / Colour</td><td colspan="2"><select data-f="color">${colors.map(c=>`<option value="${esc(c.name)}" ${c.name===o.color?'selected':''}>${esc(c.name)}${c.extra?` (+${fmt(c.extra)})`:''}</option>`).join('')}</select><span class="colprint">${esc(o.color||'')}</span></td></tr>
     <tr><td class="k">ราคารถยนต์</td><td><input class="num money" data-f="price" value="${fmt(o.price)}"></td><td class="u">บาท</td></tr>
     <tr><td class="k">ค่าสี</td><td><input class="num money" data-f="colorExtra" value="${fmt(o.colorExtra)}"></td><td class="u">บาท</td></tr>
