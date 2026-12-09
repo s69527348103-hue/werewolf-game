@@ -554,7 +554,11 @@ const accList = o => (ACC_MAP[o.model]||[]).filter(a=>!a.types||a.types.includes
 const accPrice = a => Math.round(a.price*VAT);
 const accSum = o => accList(o).reduce((t,a)=>t+(o.acc?.[a.k]?accPrice(a):0),0);
 // ทางเลือกโปรโมชั่นตาม SP133/26 — rates = ตารางดอกเบี้ยของทางเลือกนั้น (ถ้าต่างจากทางเลือก 1) · std = ไม่มีดอกเบี้ยพิเศษ · noG2G = ใช้ร่วม Gen to Gen / ลูกค้าในพื้นที่ไม่ได้
+const SP133 = 'จอง 1 พ.ย.–31 ธ.ค. 2569 รับรถภายใน 31 ม.ค. 2570 (ยึดวันจองและวันแจ้งขายในระบบ IPS)';
 const BAT = 'รับประกันแบตเตอรี่ไฮบริดปีที่ 6-10 (รวม 10 ปี) ทุกทางเลือก';
+const INS2 = 'ประกันภัยรวม 2 ปี แจ้งผ่าน HAIB แบบ Super Pack เท่านั้น';
+const NOLOCAL = 'ใช้ร่วมกับแคมเปญ Gen to Gen / Test Drive / Local Native ไม่ได้';
+const EVBAT = 'รับประกันแบตเตอรี่ EV 8 ปี หรือ 160,000 กม.';
 const HEC5 = 'Honda Exclusive Care 5 ปี · '+BAT;
 const CITY_P = [
   {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 20,000 บาท', cash:20000, note:BAT},
@@ -566,9 +570,9 @@ const CIVIC_P = [
   {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0% พร้อมฟรีประกันภัย 1 ปี และค่าช่วยเหลือการขาย 35,000 บาท', cash:35000, note:BAT},
   {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 90,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:90000, note:BAT, std:true}];
 const CRV_P = hunt => [
-  {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี'+(hunt?' และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)':''), cash:0, note:HEC5},
-  {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0.99% พร้อม Honda Exclusive Care 5 ปี + ฟรีค่าแรงค่าอะไหล่เช็กระยะ 2 ปี หรือ 40,000 กม.'+(hunt?' และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)':''), cash:0, rates:R_CRV099, note:'เฉพาะ ฮอนด้า ลีสซิ่ง (HLTC) · '+BAT},
-  {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 110,000 บาท พร้อมฟรีประกันภัย '+(hunt?'2':'1')+' ปี', cash:110000, note:BAT, std:true}];
+  {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี'+(hunt?' และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)':''), cash:0, note:HEC5+(hunt?' · '+INS2:'')},
+  {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0.99% พร้อม Honda Exclusive Care 5 ปี + ฟรีค่าแรงค่าอะไหล่เช็กระยะ 2 ปี หรือ 40,000 กม.'+(hunt?' และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)':''), cash:0, rates:R_CRV099, note:'เฉพาะ ฮอนด้า ลีสซิ่ง (HLTC) · '+BAT+(hunt?' · '+INS2:'')},
+  {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 110,000 บาท พร้อมฟรีประกันภัย '+(hunt?'2':'1')+' ปี', cash:110000, note:BAT+(hunt?' · '+INS2:''), std:true}];
 Object.assign(MODEL_PROMOS, {
   'City':CITY_P, 'City Hatchback':CITY_P,
   'Civic|e:HEV EL+':CIVIC_P, 'Civic|e:HEV RS':CIVIC_P,
@@ -576,20 +580,20 @@ Object.assign(MODEL_PROMOS, {
     {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.89% พร้อม Honda Exclusive Care 3 ปี', cash:0, note:BAT},
     {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 50,000 บาท', cash:50000, note:BAT, std:true}],
   'HR-V':[
-    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)', cash:0, note:HEC5},
-    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 90,000 บาท ฟรีประกันภัย 2 ปี', cash:90000, note:BAT, std:true},
-    {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 140,000 บาท', cash:140000, note:BAT, std:true}],
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี และฟรีประกันภัยเพิ่ม 1 ปี (รวม 2 ปี)', cash:0, note:HEC5+' · '+INS2+' · เกรด E เฉพาะราคา 959,000 บาท'},
+    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 90,000 บาท ฟรีประกันภัย 2 ปี', cash:90000, note:BAT+' · '+INS2+' · เกรด E เฉพาะราคา 959,000 บาท', std:true},
+    {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 140,000 บาท', cash:140000, note:BAT+' · เกรด E เฉพาะราคา 959,000 บาท', std:true}],
   'Accord':[
     {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% พร้อม Honda Exclusive Care 5 ปี', cash:0, note:HEC5},
     {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 110,000 บาท พร้อมฟรีประกันภัย 1 ปี', cash:110000, note:BAT, std:true}],
   'CR-V':CRV_P(false), 'CR-V|2.0 e:HEV HuNT (2WD 5 ที่นั่ง)':CRV_P(true), 'CR-V|e:HEV HRC TrailSport':[],
   'e:N2':[
-    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% ฟรีประกันภัย 1 ปี Honda Ultimate Care ฟรีโฮมชาร์จเจอร์พร้อมติดตั้ง และค่าช่วยเหลือการขาย 200,000 บาท', cash:200000, note:'รับประกันแบตเตอรี่ EV 8 ปี หรือ 160,000 กม.'},
-    {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0% สูงสุด 84 เดือน (ดาวน์ 25%) ฟรีประกันภัย 2 ปี Honda Ultimate Care ฟรีค่าแรงค่าอะไหล่เช็กระยะ 7 ปี หรือ 140,000 กม. ฟรีโฮมชาร์จเจอร์', cash:0, rates:'25:-/-/-/0', note:'เฉพาะ ฮอนด้า ลีสซิ่ง (HLTC) · ดาวน์ 25% ผ่อน 84 งวดเท่านั้น'},
-    {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 330,000 บาท และ Honda Ultimate Care', cash:330000, note:'รับประกันแบตเตอรี่ EV 8 ปี หรือ 160,000 กม.', std:true, noG2G:true}],
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 0% ฟรีประกันภัย 1 ปี Honda Ultimate Care ฟรีโฮมชาร์จเจอร์พร้อมติดตั้ง และค่าช่วยเหลือการขาย 200,000 บาท', cash:200000, note:EVBAT+' · '+NOLOCAL, noG2G:true},
+    {label:'ทางเลือกที่ 2: ดอกเบี้ยพิเศษ 0% สูงสุด 84 เดือน (ดาวน์ 25%) ฟรีประกันภัย 2 ปี Honda Ultimate Care ฟรีค่าแรงค่าอะไหล่เช็กระยะ 7 ปี หรือ 140,000 กม. ฟรีโฮมชาร์จเจอร์', cash:0, rates:'25:-/-/-/0', note:'เฉพาะ ฮอนด้า ลีสซิ่ง (HLTC) · ดาวน์ 25% ผ่อน 84 งวดเท่านั้น · '+INS2+' · '+NOLOCAL, noG2G:true},
+    {label:'ทางเลือกที่ 3: ค่าช่วยเหลือการขาย 330,000 บาท และ Honda Ultimate Care', cash:330000, note:EVBAT+' · '+NOLOCAL, std:true, noG2G:true}],
   'STEP WGN':[
-    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และ Honda Ultimate Care', cash:0, note:BAT},
-    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 40,000 บาท พร้อม Honda Ultimate Care', cash:40000, note:BAT, std:true, noG2G:true}]
+    {label:'ทางเลือกที่ 1: ดอกเบี้ยพิเศษ 1.69% พร้อมฟรีประกันภัย 1 ปี และ Honda Ultimate Care', cash:0, note:BAT+' · '+NOLOCAL, noG2G:true},
+    {label:'ทางเลือกที่ 2: ค่าช่วยเหลือการขาย 40,000 บาท พร้อม Honda Ultimate Care', cash:40000, note:BAT+' · '+NOLOCAL, std:true, noG2G:true}]
 });
 const promoList = o => MODEL_PROMOS[o.model+'|'+o.type] || MODEL_PROMOS[o.model] || [];
 const promoCur  = o => { const l=promoList(o); return l[o.promo|0] || l[0]; };
@@ -793,7 +797,7 @@ function optHTML(i){
     <tr><td class="k">รุ่นรถยนต์ / Model</td><td colspan="2"><select data-f="model">${modelNames().filter(n=>o.kind!=='dsp'||dspModel(n)).map(n=>`<option ${n===o.model?'selected':''}>${esc(n)}</option>`).join('')}</select></td></tr>
     <tr><td class="k">แบบ / Type</td><td colspan="2"><select data-f="type">${types.map(t=>`<option ${t.type===o.type?'selected':''}>${esc(t.type)}</option>`).join('')}</select></td></tr>
     ${promoList(o).length?`<tr class="promorow ${o.promoPrint?'':'pp-off'}"><td class="k">โปรโมชั่น<label class="no-print ppchk" title="ติ๊กเพื่อแสดงทางเลือกโปรโมชั่นในใบเสนอราคา/PDF"><input type="checkbox" data-f="promoPrint" ${o.promoPrint?'checked':''}> แสดงตอนพิมพ์</label></td><td colspan="2"><select data-f="promo">${promoList(o).map((p,j)=>`<option value="${j}" ${j===(o.promo|0)?'selected':''}>${esc(p.label)}</option>`).join('')}</select>
-      <div class="promonote">${esc(promoCur(o)?.note||'')}${promoCur(o)?.cash?`<br>ค่าช่วยเหลือการขาย ${fmt(promoCur(o).cash)} บาท (ไม่ได้หักจากราคารวม)`:''}${promoCur(o)?.std?'<br><span class="no-print" style="color:#b00">* ทางเลือกนี้ไม่ได้ดอกเบี้ยพิเศษ — กรุณาแก้อัตราดอกเบี้ยเป็นอัตราปกติ หรือติ๊ก "ดอกเบี้ยนอกตาราง"</span>':''}</div></td></tr>`:''}
+      <div class="promonote">${esc(promoCur(o)?.note||'')}${o.model!=='All New HR-V 2027'?'<br>'+esc(SP133):''}${promoCur(o)?.cash?`<br>ค่าช่วยเหลือการขาย ${fmt(promoCur(o).cash)} บาท (ไม่ได้หักจากราคารวม)`:''}${promoCur(o)?.std?'<br><span class="no-print" style="color:#b00">* ทางเลือกนี้ไม่ได้ดอกเบี้ยพิเศษ — กรุณาแก้อัตราดอกเบี้ยเป็นอัตราปกติ หรือติ๊ก "ดอกเบี้ยนอกตาราง"</span>':''}</div></td></tr>`:''}
     <tr><td class="k">สี / Colour</td><td colspan="2"><select data-f="color">${colors.map(c=>`<option value="${esc(c.name)}" ${c.name===o.color?'selected':''}>${esc(c.name)}${c.extra?` (+${fmt(c.extra)})`:''}</option>`).join('')}</select><span class="colprint">${esc(o.color||'')}</span></td></tr>
     <tr><td class="k">ราคารถยนต์</td><td><input class="num money" data-f="price" value="${fmt(o.price)}"></td><td class="u">บาท</td></tr>
     <tr><td class="k">ค่าสี</td><td><input class="num money" data-f="colorExtra" value="${fmt(o.colorExtra)}"></td><td class="u">บาท</td></tr>
