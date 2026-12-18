@@ -17,12 +17,17 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /** แอปห่อหน้าเว็บ "ใบเสนอราคา Honda" (assets/index.html) ด้วย WebView */
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private static final int REQ_FILE = 1001;
+    private static final int REQ_SAVE = 1002;
+    private String pendingSave;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,6 +90,17 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_SAVE) {
+            String text = pendingSave; pendingSave = null;
+            if (res == RESULT_OK && data != null && data.getData() != null && text != null) {
+                try (OutputStream os = getContentResolver().openOutputStream(data.getData())) {
+                    os.write(text.getBytes(StandardCharsets.UTF_8));
+                    Toast.makeText(this, "บันทึกไฟล์สำรองแล้ว", Toast.LENGTH_LONG).show();
+                } catch (Exception e) {
+                    Toast.makeText(this, "บันทึกไฟล์ไม่สำเร็จ: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }
+        }
         if (req == REQ_FILE && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             fileCallback = null;
@@ -105,6 +121,20 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** บันทึกไฟล์ (เช่นไฟล์สำรอง .json) — ให้ผู้ใช้เลือกตำแหน่งเก็บผ่านหน้าต่าง "บันทึกเป็น" ของ Android */
+        @JavascriptInterface
+        public void saveFile(String name, String text) {
+            runOnUiThread(() -> {
+                pendingSave = text;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try { startActivityForResult(i, REQ_SAVE); }
+                catch (Exception e) { pendingSave = null; Toast.makeText(MainActivity.this, "เปิดหน้าบันทึกไฟล์ไม่ได้", Toast.LENGTH_LONG).show(); }
+            });
+        }
+
         @JavascriptInterface
         public void print() {
             runOnUiThread(() -> {

@@ -208,6 +208,7 @@
   dialog .body{padding:14px 16px;max-height:70vh;overflow:auto}
   dialog table input{border:1px solid #ddd}
   dialog th{background:var(--soft);text-align:left;font-size:12.5px}
+  .btnlike{display:inline-block;border:1px solid #ccc;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:inherit}
   .ldsearch{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #ccc;border-radius:8px;font:inherit;font-size:15px;margin-bottom:10px}
   .ldwrap{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:12px;min-height:50vh}
   .ldlist{overflow:auto;max-height:62vh;border-right:1px solid var(--line);padding-right:8px}
@@ -420,6 +421,10 @@
   <div class="body">
     <input id="loadSearch" class="ldsearch" type="search" placeholder="🔍 ค้นหา: ชื่อลูกค้า / เบอร์โทร / เลขที่ / รุ่น / แบบ / ไฟแนนซ์ / วันที่">
     <div class="ldwrap"><div class="ldlist" id="loadList"></div><div class="ldprev" id="loadPrev"><div class="ldempty">เลือกใบเสนอราคาทางซ้ายเพื่อดูเนื้อหา</div></div></div>
+  </div>
+  <div class="foot" style="justify-content:space-between;flex-wrap:wrap">
+    <span class="muted" style="font-size:12px;align-self:center">ข้อมูลเก็บในเครื่องนี้เท่านั้น — สำรองเป็นไฟล์ไว้เพื่อย้ายเครื่องหรือกันข้อมูลหาย</span>
+    <span><button id="btnBackup">💾 สำรองข้อมูลเป็นไฟล์</button> <label class="btnlike">📂 นำเข้าไฟล์สำรอง<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></span>
   </div>
 </dialog>
 
@@ -1127,6 +1132,39 @@ function renderLoadPrev(q){
     <div class="ldopts">${opts.map(optBox).join('')}</div>
     ${gifts.length?`<div class="ldgift"><b>รายการของแถม (${gifts.length})</b><div>${gifts.join(' · ')}</div></div>`:''}`;
 }
+/* ---- สำรอง / นำเข้า ข้อมูลเป็นไฟล์ ---- */
+const BK_KEYS=['hq_quotes','hq_last','hq_models','hq_models_ver','hq_rates','hq_logo'];
+function saveTextFile(name, text){
+  if(window.AndroidApp && AndroidApp.saveFile){ AndroidApp.saveFile(name, text); return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
+}
+$('#btnBackup').onclick=()=>{
+  localStorage.setItem('hq_last',JSON.stringify(state));
+  const data={}; BK_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) data[k]=v; });
+  const n=getSaved().length, d=new Date(), pad=x=>String(x).padStart(2,'0');
+  const name=`honda-quotation-backup-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  saveTextFile(name, JSON.stringify({app:'honda-quotation',version:1,exportedAt:d.toISOString(),count:n,data},null,1));
+  toast(`สำรองข้อมูล ${n} ใบ → ${name}`);
+};
+$('#restoreFile').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let bk; try{ bk=JSON.parse(rd.result); }catch(_){ alert('ไฟล์ไม่ถูกต้อง (อ่าน JSON ไม่ได้)'); return; }
+    if(bk?.app!=='honda-quotation'||!bk.data){ alert('ไม่ใช่ไฟล์สำรองของโปรแกรมใบเสนอราคา Honda'); return; }
+    const inc=JSON.parse(bk.data.hq_quotes||'[]'), cur=getSaved();
+    if(!confirm(`นำเข้าไฟล์สำรอง (${inc.length} ใบ, สำรองเมื่อ ${new Date(bk.exportedAt).toLocaleString('th-TH')})\nรวมกับข้อมูลเดิม ${cur.length} ใบ — ใบที่เลขที่ซ้ำจะใช้ฉบับที่บันทึกล่าสุด`)) return;
+    const map=new Map(); [...cur,...inc].forEach(q=>{ const o=map.get(q.quoteNo); if(!o || (q.savedAt||'')>(o.savedAt||'')) map.set(q.quoteNo,q); });
+    const merged=[...map.values()].sort((a,b)=>(b.savedAt||b.quoteDate||'').localeCompare(a.savedAt||a.quoteDate||''));
+    localStorage.setItem('hq_quotes',JSON.stringify(merged));
+    if(bk.data.hq_rates) localStorage.setItem('hq_rates',bk.data.hq_rates);
+    if(bk.data.hq_logo && !localStorage.getItem('hq_logo')) localStorage.setItem('hq_logo',bk.data.hq_logo);
+    if(bk.data.hq_models && bk.data.hq_models_ver===PRICE_VERSION) localStorage.setItem('hq_models',bk.data.hq_models);  // ราคา/ตั้งค่ารุ่น เฉพาะเวอร์ชันราคาเดียวกัน
+    ldSel=-1; renderLoadList(); toast(`นำเข้าแล้ว — มีทั้งหมด ${merged.length} ใบ`);
+  };
+  rd.readAsText(f);
+};
 $('#btnLoad').onclick=()=>{ ldSel=-1; $('#loadSearch').value=''; renderLoadList(); $('#dlgLoad').showModal(); setTimeout(()=>$('#loadSearch').focus(),50); };
 $('#loadSearch').addEventListener('input',renderLoadList);
 $('#dlgLoad').addEventListener('click',e=>{
