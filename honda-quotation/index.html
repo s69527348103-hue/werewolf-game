@@ -208,6 +208,26 @@
   dialog .body{padding:14px 16px;max-height:70vh;overflow:auto}
   dialog table input{border:1px solid #ddd}
   dialog th{background:var(--soft);text-align:left;font-size:12.5px}
+  .ldsearch{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #ccc;border-radius:8px;font:inherit;font-size:15px;margin-bottom:10px}
+  .ldwrap{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:12px;min-height:50vh}
+  .ldlist{overflow:auto;max-height:62vh;border-right:1px solid var(--line);padding-right:8px}
+  .ldcount{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .lditem{padding:7px 9px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;cursor:pointer;font-size:13px;line-height:1.35}
+  .lditem:hover{background:var(--tint)} .lditem.sel{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink);background:var(--tint)}
+  .lditem .l1{display:flex;justify-content:space-between;gap:6px} .lditem .l1 span,.lditem .l2{font-size:11.5px;color:var(--muted)}
+  .lditem .l3{font-size:12px}
+  .ldprev{overflow:auto;max-height:62vh;font-size:13px}
+  .ldempty{color:#999;padding:20px;text-align:center}
+  .ldhead{border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:8px;font-size:15px}
+  .ldhead .muted{font-size:12px;margin-top:2px} .ldbtn{margin-top:8px}
+  .ldopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .ldopt{border:1px solid var(--line);border-radius:7px;padding:7px 9px} .ldopt.hid{opacity:.55}
+  .ldopt .h{font-size:11.5px;font-weight:700;color:#fff;background:var(--ink);margin:-7px -9px 6px;padding:3px 9px;border-radius:6px 6px 0 0}
+  .ldopt .m{font-weight:700} .ldopt .c{font-size:11.5px;color:var(--muted)}
+  .ldopt table{width:100%;font-size:12.5px;margin-top:4px} .ldopt td{padding:1px 0;border:0} .ldopt tr.sep td{border-top:1px dashed var(--line);padding-top:3px;font-size:11.5px;color:var(--muted)}
+  .ldopt tr.sep td b{color:var(--ink);font-size:13px}
+  .ldgift{margin-top:10px;font-size:12px;border-top:1px solid var(--line);padding-top:6px} .ldgift div{color:var(--muted)}
+  @media (max-width:700px){ .ldwrap{grid-template-columns:1fr} .ldlist{max-height:30vh;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px} }
   dialog .foot{padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
   dialog button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
   dialog button.primary{background:var(--red);color:#fff;border-color:var(--red)}
@@ -397,7 +417,10 @@
 
 <dialog id="dlgLoad">
   <header>ใบเสนอราคาที่บันทึกไว้<span style="cursor:pointer" onclick="dlgLoad.close()">✕</span></header>
-  <div class="body"><table><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>รุ่น</th><th>วันที่</th><th></th></tr></thead><tbody id="loadList"></tbody></table></div>
+  <div class="body">
+    <input id="loadSearch" class="ldsearch" type="search" placeholder="🔍 ค้นหา: ชื่อลูกค้า / เบอร์โทร / เลขที่ / รุ่น / แบบ / ไฟแนนซ์ / วันที่">
+    <div class="ldwrap"><div class="ldlist" id="loadList"></div><div class="ldprev" id="loadPrev"><div class="ldempty">เลือกใบเสนอราคาทางซ้ายเพื่อดูเนื้อหา</div></div></div>
+  </div>
 </dialog>
 
 <dialog id="dlgPaste">
@@ -1062,21 +1085,56 @@ $('#logoFile').onchange=e=>{
 const getSaved=()=>JSON.parse(localStorage.getItem('hq_quotes')||'[]');
 $('#btnSave').onclick=()=>{
   const all=getSaved().filter(q=>q.quoteNo!==state.quoteNo);
-  all.unshift(clone(state)); localStorage.setItem('hq_quotes',JSON.stringify(all.slice(0,200)));
+  state.savedAt=new Date().toISOString(); all.unshift(clone(state)); localStorage.setItem('hq_quotes',JSON.stringify(all.slice(0,200)));
   localStorage.setItem('hq_last',JSON.stringify(state)); toast('บันทึกแล้ว: '+state.quoteNo);
 };
-$('#btnLoad').onclick=()=>{
-  const all=getSaved();
-  $('#loadList').innerHTML = all.length? all.map((q,i)=>`<tr><td>${q.quoteNo}</td><td>${q.custName||'-'}</td><td>${q.opts[0].model} ${q.opts[0].type}</td><td>${q.quoteDate}</td>
-     <td style="white-space:nowrap"><button data-open="${i}">เปิด</button> <button data-delq="${i}">ลบ</button></td></tr>`).join('')
-     : '<tr><td colspan="5" style="color:#999;padding:16px">ยังไม่มีใบเสนอราคาที่บันทึกไว้</td></tr>';
-  $('#dlgLoad').showModal();
-};
-$('#loadList').onclick=e=>{
+let ldSel=-1;
+const qText=q=>[q.quoteNo,q.custName,q.custPhone,q.financeCo,q.quoteDate,q.saleName,...(q.opts||[]).map(o=>o.model+' '+o.type+' '+(o.color||'')+(o.kind==='dsp'?' dsp double smile':''))].join(' ').toLowerCase().replace(/-/g,'');
+function renderLoadList(){
+  const all=getSaved(), kw=$('#loadSearch').value.trim().toLowerCase().split(/\s+/).map(k=>k.replace(/-/g,'')).filter(Boolean);
+  const hits=all.map((q,i)=>({q,i})).filter(({q})=>{ const t=qText(q); return kw.every(k=>t.includes(k)); });
+  if(!hits.some(h=>h.i===ldSel)) ldSel=hits.length?hits[0].i:-1;
+  $('#loadList').innerHTML = !all.length ? '<div class="ldempty">ยังไม่มีใบเสนอราคาที่บันทึกไว้</div>'
+    : !hits.length ? '<div class="ldempty">ไม่พบรายการที่ค้นหา</div>'
+    : `<div class="ldcount">พบ ${hits.length} จาก ${all.length} ใบ</div>`+hits.map(({q,i})=>`<div class="lditem ${i===ldSel?'sel':''}" data-pick="${i}">
+        <div class="l1"><b>${esc(q.custName||'(ไม่ระบุชื่อลูกค้า)')}</b><span>${esc(q.quoteDate||'')}</span></div>
+        <div class="l2">${esc(q.quoteNo||'')}${q.custPhone?' · '+esc(q.custPhone):''}</div>
+        <div class="l3">${(q.opts||[]).map(o=>esc(o.model+' '+o.type)+(o.kind==='dsp'?' (DSP)':'')).join(' · ')}</div></div>`).join('');
+  renderLoadPrev(all[ldSel]);
+}
+function renderLoadPrev(q){
+  const el=$('#loadPrev');
+  if(!q){ el.innerHTML='<div class="ldempty">เลือกใบเสนอราคาทางซ้ายเพื่อดูเนื้อหา</div>'; return; }
+  const opts=(q.opts||[]).map(o=>normOpt(clone(o)));
+  const optBox=(o,i)=>{ let b, rows='';
+    try{ b=base(o);
+      if(o.kind==='dsp'){ const d=calcDSP(o);
+        rows=DSP_TERMS.map(n=>d[n]?`<tr><td>DSP ${n} งวด (${o.dsp.rate[n]}%)</td><td class="num">${fmt(d[n].inst1)}</td></tr>`:'').join('')
+          + `<tr><td colspan="2" class="muted">ประเภทลูกค้า: ${esc(o.dsp.cust||'')}</td></tr>`;
+      } else if(o.fin){ rows=calc(o).rows.filter(x=>!o.termOff[x.m]).map(x=>`<tr><td>${x.m} งวด (${x.r}%)</td><td class="num">${fmt(x.inst)}</td></tr>`).join(''); }
+    }catch(e){ b={total:0,down:0,finance:0,downPct:0}; }
+    return `<div class="ldopt ${o.show?'':'hid'}"><div class="h">แบบที่ ${i+1}${o.kind==='dsp'?' · Double Smile Plan':''}${o.show?'':' (ซ่อน)'}</div>
+      <div class="m">${esc(o.model)} ${esc(o.type)}</div><div class="c">${esc(o.color||'')}</div>
+      <table><tr><td>ราคารวม</td><td class="num">${fmt(b.total)}</td></tr>
+      <tr><td>ดาวน์ ${+b.downPct.toFixed(2)}%</td><td class="num">${fmt(b.down)}</td></tr>
+      <tr><td>ยอดจัด</td><td class="num"><b>${fmt(b.finance)}</b></td></tr>
+      ${rows?'<tr class="sep"><td colspan="2">ค่างวด/เดือน</td></tr>'+rows:''}
+      <tr class="sep"><td>ชำระวันรับรถ</td><td class="num"><b>${(()=>{try{return fmt(costTotal(o))}catch(e){return '-'}})()}</b></td></tr></table></div>`; };
+  const gifts=(q.lists?.gifts||[]).filter(x=>x.on).map(x=>esc(x.t));
+  el.innerHTML=`<div class="ldhead"><div><b>${esc(q.custName||'(ไม่ระบุชื่อลูกค้า)')}</b>${q.custPhone?' · '+esc(q.custPhone):''}</div>
+      <div class="muted">เลขที่ ${esc(q.quoteNo||'')} · วันที่ ${esc(q.quoteDate||'')} · ยืนราคาถึง ${esc(q.validDate||'')}${q.financeCo?' · ไฟแนนซ์ '+esc(q.financeCo):''}${q.savedAt?' · บันทึกเมื่อ '+new Date(q.savedAt).toLocaleString('th-TH'):''}</div>
+      <div class="ldbtn"><button class="primary" data-open="${ldSel}">เปิดใบนี้</button> <button data-delq="${ldSel}">ลบ</button></div></div>
+    <div class="ldopts">${opts.map(optBox).join('')}</div>
+    ${gifts.length?`<div class="ldgift"><b>รายการของแถม (${gifts.length})</b><div>${gifts.join(' · ')}</div></div>`:''}`;
+}
+$('#btnLoad').onclick=()=>{ ldSel=-1; $('#loadSearch').value=''; renderLoadList(); $('#dlgLoad').showModal(); setTimeout(()=>$('#loadSearch').focus(),50); };
+$('#loadSearch').addEventListener('input',renderLoadList);
+$('#dlgLoad').addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]'); if(pk){ ldSel=+pk.dataset.pick; renderLoadList(); return; }
   const all=getSaved();
   if(e.target.dataset.open){state=all[+e.target.dataset.open];state.opts.forEach(normOpt);renderAll();$('#dlgLoad').close();toast('เปิด '+state.quoteNo);}
-  if(e.target.dataset.delq){all.splice(+e.target.dataset.delq,1);localStorage.setItem('hq_quotes',JSON.stringify(all));$('#btnLoad').onclick();}
-};
+  if(e.target.dataset.delq&&confirm('ลบใบเสนอราคานี้?')){all.splice(+e.target.dataset.delq,1);localStorage.setItem('hq_quotes',JSON.stringify(all));ldSel=-1;renderLoadList();}
+});
 $('#btnNew').onclick=()=>{ if(confirm('เริ่มใบเสนอราคาใหม่?')){ const keep={sec:state.sec,closing:state.closing,dealerName:state.dealerName,dealerAddr:state.dealerAddr,saleName:state.saleName,salePhone:state.salePhone,saleLine:state.saleLine,remark:state.remark}; state=newState(); Object.assign(state,keep); renderAll(); } };
 $('#btnPrint').onclick=()=>{ localStorage.setItem('hq_last',JSON.stringify(state)); window.print(); };
 
