@@ -690,7 +690,7 @@ const DEFAULT_LISTS = {
     'นวมหุ้มเบลท์','ผ้าคลุมรถ','เคลือบสี 5 ปี 20 ครั้ง (ค่าแรง 400 บาท/ครั้ง)','พ่นกันสนิม 6 ปี 12 ครั้ง (ค่าแรง 400 บาท/ครั้ง)',
     'ไฟส่องสว่าง','สายลากจูง','สายพ่วงแบต','ชุดทำความสะอาด (น้ำยาล้างรถ, น้ำยาเคลือบเงาล้อ, ฟองน้ำ, ผ้าเช็ดรถ)','กรอบป้ายทะเบียน'
   ]), ...off(['ดอกเบี้ย 0% นาน 84 งวด','ฟรี โฮมชาร์จเจอร์ พร้อมบริการติดตั้ง','ฟรีค่าแรงค่าอะไหล่เช็คระยะ 7 ปี หรือ 140,000 กิโลเมตร'])],
-  special:[],
+  special:[{t:'Roof Rail ชุดเสริมหลังคาคู่',on:true,p:18500}],
   others:on(['ป้ายแดงไม่มีค่ามัดจำ','รับประกันคุณภาพรถ 3 ปี หรือ 100,000 กม. แล้วแต่อย่างใดถึงก่อน','บริการช่วยเหลือฉุกเฉิน 24 ชม. 3 ปี']),
   standard:on(['ฟรีค่าแรงเช็คระยะ 10,000-20,000 กิโลเมตร','ยางรองพื้น','รับประกันแบตเตอรี่ไฮบริด 10 ปี','รับประกันระบบไฮบริด 5 ปี']),
   docs:on(['สำเนาบัตรประชาชน 4 ชุด','สำเนาทะเบียนบ้าน 4 ชุด','สลิปเงินเดือน 3 เดือนย้อนหลัง','หนังสือรับรองเงินเดือน','Statement ย้อนหลัง 6 เดือน']),
@@ -1221,7 +1221,7 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
 state.opts.forEach(normOpt); delete state.twoCols;
-state.closing ??= CLOSING_DEFAULT; state.sec ??= {};
+state.closing ??= CLOSING_DEFAULT; state.sec ??= {}; state.lists.special ??= clone(DEFAULT_LISTS.special);
 if(/\.{4,}/.test(state.dealerName||'')) state.dealerName=$('#dealerName').defaultValue;
 if(/\.{4,}/.test(state.dealerAddr||'')) state.dealerAddr=$('#dealerAddr').defaultValue;
 if(state.saleName==='ตั๊ก'&&!state.salePhone&&!state.saleLine){ state.saleName='วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)'; state.salePhone='097-963-1146'; state.saleLine='storyman'; }
