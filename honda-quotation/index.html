@@ -238,12 +238,16 @@
   dialog button.primary{background:var(--red);color:#fff;border-color:var(--red)}
   .hint{font-size:12px;color:var(--muted);margin:0 0 8px}
 
+  #sfHost{display:none;position:fixed;inset:0;z-index:60;overflow:auto;background:#d9dce1}
+  body.sf-open #sfHost{display:block}
+  body.sf-open>*:not(#sfHost):not(.toast){display:none!important}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:6px;opacity:0;transition:.25s;pointer-events:none}
   .toast.show{opacity:1}
 
   @media print{
     @page{size:A4;margin:0}
     body{background:#fff}
+    #sfHost{position:static;overflow:visible}
     .toolbar,.toast,.no-print,.sec-title .add,ul.checks li .del{display:none!important}
     .page{margin:0;box-shadow:none;width:210mm;min-height:auto;padding:8mm 10mm 6mm;font-size:12.5px}
     td,th{padding:1.5px 6px}
@@ -301,6 +305,7 @@
     ul.checks.cols2{columns:1}
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -313,6 +318,7 @@
   <label class="btn">เปลี่ยนโลโก้<input type="file" id="logoFile" accept="image/*"></label>
   <button id="btnAddOpt">+ เพิ่มแบบเปรียบเทียบ</button>
   <button id="btnAddDsp">+ เพิ่มแบบ Double Smile Plan</button>
+  <button id="btnSales">ฟอร์มขายรถยนต์</button>
   <button class="primary" id="btnPrint">พิมพ์ / บันทึก PDF</button>
 </div>
 
@@ -447,6 +453,357 @@
   <div class="foot"><button onclick="dlgPaste.close()">ยกเลิก</button><button class="primary" id="pasteOk">เพิ่มรายการ</button></div>
 </dialog>
 
+<template id="sfTpl">
+<style>
+*{box-sizing:border-box}
+:host{display:block}
+.root{background:#d9dce1;font-family:"Noto Sans Thai","Sarabun",Tahoma,sans-serif;color:#1a1a1a;font-size:13px;line-height:1.35;min-height:100%}
+.bar{position:sticky;top:0;z-index:5;background:#2b2f36;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button,.bar select{font:inherit;font-size:13px;border:0;border-radius:6px;padding:7px 14px;background:#4a505b;color:#fff;cursor:pointer}
+.bar select{padding:6px 8px;max-width:260px}
+.bar button.on{background:#f2f2f2;color:#111;font-weight:700}
+.bar button.go{background:#c0392b}
+.bar .hint{color:#b9bec8;font-size:12px;margin-left:auto}
+.wrap{padding:14px 8px 40px;display:flex;justify-content:center}
+.sheet{width:794px;min-height:1123px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25);padding:34px 38px 26px;position:relative;transform-origin:top center}
+.page{display:none}.page.show{display:block}
+
+input[type=text]{font:inherit;color:#0b2a6b;background:transparent;border:0;border-bottom:1px dotted #777;padding:0 2px;min-width:0;width:100%;outline:none;border-radius:0}
+input[type=text]:focus{background:#fff8d6;border-bottom-color:#c47f00}
+.cb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border:1.5px solid #222;background:#fff;margin:0 4px 0 0;vertical-align:-2px;cursor:pointer;flex:none;border-radius:1px}
+.cb:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3.2 3.2L12 3' fill='none' stroke='%230b2a6b' stroke-width='2.2'/%3E%3C/svg%3E") center/100% no-repeat}
+label.c{display:inline-flex;align-items:baseline;white-space:nowrap;cursor:pointer}
+.r{display:flex;align-items:baseline;gap:6px;margin:3px 0}
+.r>input[type=text]{flex:1}
+.r.wrapx{flex-wrap:wrap;row-gap:3px}
+b,.b{font-weight:700}
+
+#p1 .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:6px}
+#p1 h1{font-size:23px;line-height:1.25;margin:0;font-weight:700;max-width:590px}
+#p1 .sub{font-size:12px;color:#666;margin-top:3px}
+#p1 .code{font-weight:700;font-size:14px;width:140px;line-height:1.25;margin-top:30px;color:#333}
+#p1 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+#p1 .sec{border:1px dashed #c9c9c9;border-radius:4px;padding:6px 10px 8px;margin-top:10px}
+#p1 .grid2 .sec{margin-top:0}
+#p1 .sec h2{font-size:15px;margin:0 0 4px;padding-left:8px;border-left:3px solid #111;font-weight:700;line-height:1.3}
+#p1 .sec .r{font-size:13.5px}
+#p1 .ind{margin-left:18px}
+#p1 table{width:100%;border-collapse:collapse;margin-top:4px;font-size:13px}
+#p1 th,#p1 td{border:1px solid #cfcfcf;padding:4px 6px}
+#p1 th{background:#fafafa;font-weight:700;text-align:left}
+#p1 td.k,#p1 th.k{text-align:center}
+#p1 td.n input[type=text]{border-bottom:0}
+#p1 .sign{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+#p1 .small{font-size:11px;color:#555;margin-top:6px}
+#p1 .pfoot{display:flex;justify-content:space-between;color:#555;font-size:12px;margin-top:30px}
+
+#p2{font-size:11.5px;line-height:1.25}
+#p2 .ttl{display:flex;justify-content:space-between;align-items:flex-end;font-size:11.5px;gap:8px;margin-bottom:5px}
+#p2 .ttl .no{display:flex;align-items:baseline;gap:4px;width:150px;flex:none;white-space:nowrap;font-size:12px;font-weight:700}
+#p2 .box{border:2px solid #111;padding:3px 6px 4px}
+#p2 .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+#p2 .s{font-size:10.5px;color:#222;font-weight:400}
+#p2 .r{margin:2px 0;gap:4px}
+#p2 .r b{font-size:11.5px}
+#p2 .sol{border-bottom:1.5px solid #111!important}
+#p2 .pr{white-space:nowrap;display:grid;grid-template-columns:auto 1fr 52px;align-items:baseline;column-gap:6px;margin:3.4px 0}
+#p2 .pr input[type=text]{min-width:0;border-bottom:1.3px solid #111;text-align:right}
+#p2 .pr.tot input[type=text]{border-bottom:3px solid #111}
+#p2 .pr.net input[type=text]{border-bottom:3px double #111}
+#p2 .h{font-size:12.5px;font-weight:700;margin:4px 0 2px}
+#p2 .h .s{font-weight:400}
+#p2 table{width:100%;border-collapse:collapse;border:2px solid #111;table-layout:fixed}
+#p2 th,#p2 td{border:1px solid #111;padding:0 2px;text-align:center;font-size:10.5px;line-height:1.15;height:24px}
+#p2 th{font-weight:700;vertical-align:middle;padding:1px 2px}
+#p2 th small{display:block;font-weight:400;font-size:9.5px}
+#p2 td.no{font-weight:700;font-size:11px}
+#p2 td input[type=text]{border-bottom:0;height:22px;font-size:11px}
+#p2 td input[type=text]:focus{background:#fff8d6}
+#p2 .tg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#p2 .cert{font-size:11px;margin-top:6px;font-weight:700}
+#p2 .cert small{display:block;font-weight:400;font-size:10.5px}
+#p2 .sigs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;margin-top:20px;text-align:center}
+#p2 .sigs .ln{display:flex;align-items:flex-end;gap:2px}
+#p2 .sigs .ln span{font-size:13px;padding-bottom:1px}
+#p2 .sigs .cap{font-weight:700;font-size:11px;margin-top:1px;line-height:1.2}
+#p2 .sigs .cap small{display:block;font-weight:400;font-size:10.5px}
+#p2 hr{border:0;border-top:1.5px solid #111;margin:3px 0}
+#p2 .rem{display:flex;gap:10px;align-items:baseline;font-size:11px;margin-top:6px}
+#p2 .rem small{font-size:10.5px}
+
+[hidden]{display:none!important}
+#p2 .pick{border:1.5px dashed #888;border-radius:4px;padding:4px 8px 6px;margin:4px 0;background:#fafafa}
+#p2 .pick .chips{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px}
+#p2 .chip{display:inline-flex;align-items:center;font-size:11.5px;cursor:pointer;white-space:nowrap}
+#p2 .pick button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid #888;border-radius:4px;background:#fff;cursor:pointer;white-space:nowrap}
+#p2 .pick .add{display:flex;gap:6px;margin-top:6px;align-items:baseline}
+@media print{
+  [data-html2canvas-ignore]{display:none!important}
+  .root{background:#fff}
+  .bar{display:none}
+  .wrap{padding:0}
+  .sheet{box-shadow:none;width:100%;zoom:1!important;min-height:0;padding:10mm}
+  input[type=text]{color:#000}
+}
+</style>
+<div class="root">
+<div class="bar">
+  <button type="button" class="go" id="sfBack">← กลับใบเสนอราคา</button>
+  <button id="t1" class="on" type="button">1. แบบฟอร์มตรวจสอบเอกสาร (Sales Handover Sheet)</button>
+  <button id="t2" type="button">2. ใบยืนยันข้อตกลงการขาย / ส่งมอบรถ</button>
+  <select id="sfOpt" title="เลือกแบบในใบเสนอราคาที่จะดึงข้อมูลมาใส่"></select>
+  <button type="button" id="sfRefill">↻ ดึงข้อมูลจากใบเสนอราคาใหม่</button>
+  <button type="button" class="go" id="sfPrint">พิมพ์ / บันทึก PDF</button>
+  <span class="hint">คลิกที่เส้นประเพื่อพิมพ์แก้ได้ · คลิกที่ช่อง ☐ เพื่อติ๊กเลือก</span>
+</div>
+<div class="wrap">
+<div class="sheet" id="sheet">
+
+<section class="page show" id="p1">
+  <div class="top">
+    <div>
+      <h1>แบบฟอร์มตรวจสอบเอกสารและเงื่อนไขการแจ้งขาย (Sales Handover Sheet)</h1>
+      <div class="sub">เอกสารแนบหน้าแฟ้มส่งงานระหว่าง ที่ปรึกษาการขาย (Sale) และ Sale Admin</div>
+    </div>
+    <div class="code">FORM-SALES-<br>01</div>
+  </div>
+
+  <div class="grid2">
+    <div class="sec">
+      <h2>1. ข้อมูลพื้นฐานการขาย (Basic Info)</h2>
+      <div class="r"><b>Sale ผู้ดูแล:</b><input type="text" data-k="sale"><b>สาขา:</b><label class="c"><input type="checkbox" class="cb" data-k="brTak">ตาก</label><label class="c"><input type="checkbox" class="cb" data-k="brMae">แม่สอด</label></div>
+      <div class="r"><b>ชื่อลูกค้า (ผู้ซื้อ):</b><input type="text" data-k="cust"></div>
+      <div class="r"><b>รุ่น / เกรด / สี:</b><input type="text" data-k="car"></div>
+      <div class="r"><b>Ref / คันที่:</b><input type="text" style="max-width:70px"><b>รับจอง:</b><input type="text" style="max-width:80px" data-k="bookDate"><b>ปล่อยรถ:</b><input type="text"></div>
+      <div class="r" style="margin-top:12px"><b>รูปแบบ:</b><label class="c"><input type="checkbox" class="cb" data-k="cash">เงินสด</label><label class="c"><input type="checkbox" class="cb" data-k="fin">จัดไฟแนนซ์:</label><input type="text" data-k="finCo"></div>
+    </div>
+    <div class="sec">
+      <h2>2. เลขที่ใบจอง &amp; ชื่อแจ้งขาย (Booking &amp; Name Check)</h2>
+      <div class="r"><b>เลขที่ใบจอง:</b><input type="text"><label class="c">(<input type="checkbox" class="cb" style="margin-left:2px">ใบจองใหม่</label></div>
+      <div class="r"><label class="c"><input type="checkbox" class="cb">ใบจองเก่า)</label></div>
+      <div class="r" style="margin-top:6px"><b>ความถูกต้องของชื่อ-นามสกุล:</b></div>
+      <div class="r"><label class="c"><input type="checkbox" class="cb"><b>ตรงกัน</b>&nbsp;(ชื่อใบจองตรงกับชื่อที่ใช้แจ้งขาย)</label></div>
+      <div class="r"><label class="c"><input type="checkbox" class="cb"><b>ไม่ตรงกัน / มีการเปลี่ยนชื่อแจ้งขาย</b></label></div>
+      <div class="r ind"><span>- ชื่อแจ้งขายจริง:</span><input type="text"></div>
+      <div class="r ind"><span>- ความสัมพันธ์:</span><input type="text"></div>
+    </div>
+  </div>
+
+  <div class="sec" style="border-color:transparent;padding-left:4px">
+    <h2>3. แคมเปญการขาย (Sales Campaign)</h2>
+    <div class="r"><b>แคมเปญประจำเดือน:</b><input type="text" style="max-width:250px"><b style="margin-left:auto">ทางเลือกที่ใช้:</b>
+      <label class="c"><input type="checkbox" class="cb" data-k="opt1">ทางเลือกที่ 1</label><label class="c"><input type="checkbox" class="cb" data-k="opt2">ทางเลือกที่ 2</label><label class="c"><input type="checkbox" class="cb" data-k="opt3">ทางเลือกที่ 3</label></div>
+    <div class="r"><label class="c"><input type="checkbox" class="cb">แคมเปญพิเศษ (Special)</label></div>
+    <div class="r"><b>รายละเอียดทางเลือก/เงื่อนไขแคมเปญ:</b><input type="text" data-k="campDetail"></div>
+    <div class="r"><b>ส่วนลด/เงินช่วยแคมเปญหลัก:</b><input type="text" style="max-width:170px" data-k="campDisc"><span>บาท</span><b style="margin-left:14px">บัตรน้ำมัน:</b><input type="text" style="max-width:170px"><span>บาท</span></div>
+    <div class="r"><b>เงื่อนไขเสริม:</b><label class="c"><input type="checkbox" class="cb">Honda Ultimate Care</label><label class="c"><input type="checkbox" class="cb">Service e-Coupon 6,000 บ.</label><label class="c"><input type="checkbox" class="cb">แคมเปญเสริม (ทดลองขับ/มอไซค์/น้ำท่วม):</label><input type="text"></div>
+  </div>
+
+  <div class="sec" style="border-color:transparent;padding-left:4px">
+    <h2>4. สิทธิ์ Gen to Gen (G2G) &amp; ระบบ Honda Connect</h2>
+    <div class="r"><b>การใช้สิทธิ์ G2G:</b><label class="c"><input type="checkbox" class="cb" data-k="g2gNo"><b>ไม่ใช้สิทธิ์ G2G</b></label></div>
+    <div class="r ind"><label class="c"><input type="checkbox" class="cb" data-k="g2gOwn"><b>1) ใช้ของลูกค้าเอง (สิทธิ์จริง):</b></label><span>จำนวน</span><label class="c"><input type="checkbox" class="cb" data-k="g2gOwn1">1 คัน</label><label class="c"><input type="checkbox" class="cb" data-k="g2gOwn2">2 คัน</label><span>| ยอดเงิน:</span><input type="text" data-k="g2gOwnAmt"><span>บาท</span></div>
+    <div class="r ind"><b>↳ กรณีสิทธิ์ลูกค้าเอง ต้องทำ Service Fan:</b><label class="c"><input type="checkbox" class="cb"><b>ทำเรียบร้อยแล้ว (แนบหลักฐาน)</b></label><label class="c"><input type="checkbox" class="cb"><b>ยังไม่ทำ (เหตุผล):</b></label><input type="text"></div>
+    <div class="r ind"><label class="c"><input type="checkbox" class="cb"><b>2) หาชื่อคนอื่นมาสวมสิทธิ์:</b></label><span>จำนวน</span><label class="c"><input type="checkbox" class="cb">1 คัน</label><label class="c"><input type="checkbox" class="cb">2 คัน</label><span>| ยอดเงิน:</span><input type="text"><span>บาท</span></div>
+    <div class="r" style="margin-left:34px"><span>- ชื่อเจ้าของสิทธิ์เดิม:</span><input type="text"><b style="font-weight:500">ทะเบียน/VIN เดิม:</b><input type="text"><b style="font-weight:500">ความสัมพันธ์:</b><input type="text"></div>
+    <div class="r" style="margin-top:8px"><b>Honda Connect:</b><label class="c"><input type="checkbox" class="cb"><b>ไม่มี</b>&nbsp;(รุ่น/เกรด ไม่รองรับ)</label><label class="c"><input type="checkbox" class="cb"><b>มี และดำเนินการ:</b></label><label class="c"><input type="checkbox" class="cb">ลงทะเบียน/ผูกบัญชีแล้ว</label></div>
+    <div class="r"><label class="c"><input type="checkbox" class="cb">เตรียมเอกสารแนะนำส่งมอบวันรับรถ</label></div>
+  </div>
+
+  <div class="sec">
+    <h2>5. รายการตรวจสอบเอกสารแนบประกอบเคส (Document Checklist)</h2>
+    <table>
+      <colgroup><col style="width:30px"><col><col style="width:62px"><col style="width:100px"><col style="width:200px"></colgroup>
+      <tr><th class="k">ที่</th><th>รายการเอกสาร</th><th class="k">มี</th><th class="k">ไม่มี / ไม่เกี่ยว</th><th class="k">หมายเหตุสำหรับ Sale Admin</th></tr>
+      <tr><td class="k">1</td><td>สำเนาใบจองรถยนต์ (ข้อมูล/เงื่อนไขตรงกับรายละเอียดแจ้งขาย)</td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="n"><input type="text"></td></tr>
+      <tr><td class="k">2</td><td>สำเนาบัตรประชาชน / ทะเบียนบ้าน ลูกค้าผู้ซื้อ</td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="n"><input type="text"></td></tr>
+      <tr><td class="k">3</td><td>หลักฐานการอนุมัติไฟแนนซ์ / สลิปโอนเงินกรณีซื้อเงินสด</td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="n"><input type="text"></td></tr>
+      <tr><td class="k">4</td><td>เอกสารสิทธิ์ G2G (สำเนาเล่มทะเบียนเดิม / บัตร ปชช. เจ้าของสิทธิ์เดิม)</td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="n"><input type="text"></td></tr>
+      <tr><td class="k">5</td><td>หลักฐานการลงทะเบียน Honda Service Fan (กรณี G2G สิทธิ์ลูกค้าเอง)</td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="n"><input type="text"></td></tr>
+      <tr><td class="k">6</td><td>เอกสารเงื่อนไขแคมเปญพิเศษ (ทะเบียนมอเตอร์ไซค์ / ภาพน้ำท่วม ฯลฯ)</td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="k"><input type="checkbox" class="cb" style="margin:0"></td><td class="n"><input type="text"></td></tr>
+    </table>
+  </div>
+
+  <div class="sign">
+    <div class="sec" style="margin-top:0">
+      <div class="b" style="font-size:14px">ผู้ส่งงาน (ที่ปรึกษาการขาย):</div>
+      <div class="r"><span>ลงชื่อ:</span><input type="text" data-k="signSale"></div>
+      <div class="r"><span>วันที่:</span><input type="text" data-k="signDate"></div>
+      <div class="small">* ข้อมูลและเอกสารประกอบครบถ้วนตามจริง</div>
+    </div>
+    <div class="sec" style="margin-top:0">
+      <div class="b" style="font-size:14px">ผู้ตรวจสอบ (Sale Admin):</div>
+      <div class="r"><span>ลงชื่อ:</span><input type="text"><span>วันที่:</span><input type="text" style="max-width:110px"></div>
+      <div class="r"><b>ผลตรวจ:</b><label class="c"><input type="checkbox" class="cb"><b>ผ่าน พร้อมแจ้งขาย</b></label><label class="c"><input type="checkbox" class="cb"><b>รอแก้ไข / ไม่สมบูรณ์</b></label></div>
+      <div class="r"><span>ระบุข้อแก้ไข:</span><input type="text"></div>
+    </div>
+  </div>
+
+  <div class="pfoot"><span>ระบบตรวจสอบการแจ้งขายรถยนต์ใหม่ (Sales Case Handover Process)</span><span>Page 1 of 1</span></div>
+</section>
+
+<section class="page" id="p2">
+  <div class="ttl">
+    <div><b>ใบยืนยันข้อตกลงการขาย/ใบยืนยันการส่งมอบรถ</b> <b>(Business Memo / Car Delivery Confirmation Sheet)</b></div>
+    <div class="no">เลขที่/No.<input type="text" data-k="memoNo"></div>
+  </div>
+
+  <div class="g2">
+    <div class="box"><div class="r"><b>บริษัท</b><input type="text" data-k="company"><b>จำกัด</b></div><div class="s">(Company Name)</div></div>
+    <div class="box"><div class="r"><b>ชื่อลูกค้า</b><input type="text" data-k="cust2"></div><div class="s">(Customer Name)</div></div>
+  </div>
+  <div class="g2">
+    <div class="box"><div class="r"><b>ที่ปรึกษาการขาย</b><input type="text" data-k="sale2"><b>โทรศัพท์มือถือ</b><input type="text" style="max-width:100px" data-k="salePhone"></div><div class="s">(Sales Consultant) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;(Mobile Phone)</div></div>
+    <div class="box"><div class="r"><b>โทรศัพท์ที่บ้าน/ที่ทำงาน</b><input type="text"><b>มือถือ</b><input type="text" style="max-width:100px" data-k="custPhone"></div><div class="s">(Telephone Home/Office) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;(Mobile Phone)</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="box">
+      <div class="r"><b style="font-size:12.5px">รายละเอียดการจองรถ / Details</b></div>
+      <div class="r"><b>รถยนต์ตราสินค้า/รุ่น</b><span class="s">/Model</span><input type="text" data-k="model"></div>
+      <div class="r"><b>ขนาดเครื่องยนต์</b><span class="s">/CC.</span><input type="text"><b>ปีที่ผลิต</b><span class="s">/MFY</span><input type="text" style="max-width:70px"></div>
+      <div class="r"><b>แบบ</b><span class="s">/Type</span><input type="text" data-k="type"><b>สี</b><span class="s">/Color</span><input type="text" style="max-width:90px" data-k="color"></div>
+      <div class="r"><b>ราคาจำหน่ายสุทธิ</b><span class="s">/Net selling price</span><input type="text" data-k="netPrice"><b>บาท</b><span class="s">(Baht)</span></div>
+      <div class="r"><b>กำหนดส่งมอบรถโดยประมาณ</b><span class="s">/Estimated delivery</span><input type="text"></div>
+    </div>
+    <div class="box" style="padding-top:12px">
+      <div class="r"><b>ใบจองเลขที่</b><span class="s">(Application No.)</span><input type="text"><b>วันที่</b><span class="s">(Date)</span><input type="text" style="max-width:80px" data-k="appDate"></div>
+      <div class="r"><b>ใบกำกับภาษีเลขที่</b><span class="s">(Invoice No.)</span><input type="text"><b>วันที่</b><span class="s">(Date)</span><input type="text" style="max-width:80px"></div>
+      <div class="r"><b>หมายเลขตัวถัง</b><span class="s">(Frame No.)</span><input type="text"></div>
+      <div class="r"><b>หมายเลขเครื่องยนต์</b><span class="s">(Engine No.)</span><input type="text"></div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-bottom:0">
+    <div class="box">
+      <div class="r"><b style="font-size:12.5px">เงื่อนไขการชำระเงิน (Payment Condition)</b></div>
+      <div class="pr"><span><b>ค่ารถยนต์</b> <span class="s">(Car Price)</span></span><input type="text" data-k="pPrice"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><b>เงินดาวน์</b> <span class="s">(Down Payment)</span></span><input type="text" data-k="pDown"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><b>ค่าจดทะเบียน</b> <span class="s">(Registration Fee)</span></span><input type="text" data-k="pReg"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><b>ค่ามัดจำป้ายแดง</b> <span class="s">(Deposit Red Plate)</span></span><input type="text" data-k="pBg"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><b>ค่าเบี้ยประกันภัย</b> <span class="s">(Insurance Premium)</span></span><input type="text" data-k="pIns"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><b>ค่าอุปกรณ์ตกแต่ง</b> <span class="s">(Accessory)</span></span><input type="text" data-k="pAcc"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><b>อื่นๆ</b> <span class="s">(Other)</span></span><input type="text"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr tot"><span><b>รวมค่าใช้จ่าย</b> <span class="s">(Total Expense)</span></span><input type="text" data-k="pTot"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span>&nbsp; &nbsp; <b>หัก เงินมัดจำ</b> <span class="s">(Deposit)</span></span><input type="text" data-k="pDep"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><span class="s">(Deduct)</span> <b>เงินค่ารถเก่า</b> <span class="s">(Used Car Trade-in)</span></span><input type="text"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span>&nbsp; &nbsp; &nbsp; &nbsp; <b>อื่นๆ</b> <span class="s">(Other)</span></span><input type="text" data-k="pDisc"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr net"><span><b>รวมค่าใช้จ่ายทั้งสิ้น</b> <span class="s">(Net Total Expense)</span></span><input type="text" data-k="pNet"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+    </div>
+
+    <div>
+      <div class="box" style="margin-bottom:6px">
+        <div class="r"><b style="font-size:12.5px">ประกันภัย (Insurance)</b></div>
+        <div class="r"><b>บริษัท</b><span class="s">(Company Name)</span><input type="text"><b>จำกัด</b></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:8px">
+          <div>
+            <div class="r"><b>ประเภท</b><span class="s">(Party)</span><input type="text"></div>
+            <div class="r"><label class="c"><input type="checkbox" class="cb"><b>ระบุชื่อ</b>&nbsp;<span class="s">(Specific Name)</span></label></div>
+            <div class="r"><label class="c"><input type="checkbox" class="cb"><b>ไม่ระบุชื่อ</b>&nbsp;<span class="s">(Unname)</span></label></div>
+            <div class="r"><label class="c"><input type="checkbox" class="cb"><b>รถประจำตำแหน่ง</b>&nbsp;<span class="s">(Position Car)</span></label></div>
+          </div>
+          <div>
+            <div class="r"><b>ทุนประกัน</b><input type="text"><b>บาท</b></div>
+            <div class="s" style="margin-top:-2px">(Sum Insured) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Baht)</div>
+            <div class="r" style="margin-top:10px"><b>ค่าเบี้ยประกันภัย</b><input type="text" data-k="insPrem"><b>บาท</b></div>
+            <div class="s" style="margin-top:-2px">(Premium) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;(Baht)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="r"><b style="font-size:12.5px">กรณีเช่าซื้อ (Hire–Purchase)</b><span data-html2canvas-ignore="true" style="margin-left:auto"><label class="c" style="font-size:11px"><input type="checkbox" class="cb" data-role="hpToggle">เพิ่มบรรทัดหมายเหตุ</label><label class="c" style="font-size:11px;margin-left:8px"><input type="checkbox" class="cb" data-role="firstToggle">(แรก) ต่อท้ายจำนวนเดือน</label></span></div>
+        <div class="r"><b>บริษัท</b><span class="s">(Finance Company)</span><input type="text" data-k="hpCo"><b>จำกัด</b></div>
+        <div class="r"><b>เงินดาวน์</b><input type="text" style="max-width:90px" data-k="hpDownPct"><b>%</b><b style="margin-left:8px">จำนวนเงิน</b><input type="text" data-k="hpDownAmt"><b>บาท</b></div>
+        <div class="s" style="margin-top:-2px">(Down Payment) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Amount) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Baht)</div>
+        <div class="r" style="margin-top:6px"><b>ดอกเบี้ย</b><input type="text" style="max-width:100px" data-k="hpRate"><b>%</b><label class="c" style="margin-left:10px"><input type="checkbox" class="cb"><b>ต้นงวด</b></label><label class="c"><input type="checkbox" class="cb"><b>ปลายงวด</b></label></div>
+        <div class="s" style="margin-top:-2px">(Interest Rate) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Beginning) &nbsp; (Ending)</div>
+        <div class="r" style="margin-top:6px"><b>ยอดจัด</b><span class="s">(Finance Amount)</span><input type="text" data-k="hpFin"><b>บาท</b><span class="s">(Baht)</span></div>
+        <div class="r"><b>ผ่อนชำระ</b><input type="text" style="max-width:90px" data-k="hpMonths"><b data-role="firstRow" hidden>(แรก)</b><b>เดือน</b><b style="margin-left:6px">เดือนละ</b><input type="text" data-k="hpInst"><b>บาท</b></div>
+        <div class="s" style="margin-top:-2px">(Installment) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Month) (Monthly) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Baht)</div>
+        <div data-role="hpExtra" hidden style="margin-top:4px">
+          <div class="r"><b>หมายเหตุเพิ่มเติม</b><span class="s">(Note)</span><input type="text"></div>
+          <div class="r"><input type="text"></div>
+          <div class="r"><input type="text"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="h" style="margin-top:8px">รายการอุปกรณ์ตกแต่งซื้อเพิ่มเติม <span class="s">(Additional Accessory Purchasing)</span></div>
+  <div class="tg">
+    <table id="acc1">
+      <colgroup><col style="width:34px"><col><col style="width:70px"><col style="width:48px"><col style="width:52px"></colgroup>
+      <tr><th>ลำดับ<small>(No.)</small></th><th>รายการอุปกรณ์ตกแต่ง<small>(Accessory Items)</small></th><th>ราคา<small>(Price)</small></th><th>ฮอนด้า<small>(Honda)</small></th><th>เทียบเคียง<small>(Other)</small></th></tr>
+      <tr><td class="no">1</td><td><input type="text" data-k="acc1n"></td><td><input type="text" data-k="acc1p"></td><td><input type="text" data-k="acc1h"></td><td><input type="text"></td></tr>
+      <tr><td class="no">2</td><td><input type="text" data-k="acc2n"></td><td><input type="text" data-k="acc2p"></td><td><input type="text" data-k="acc2h"></td><td><input type="text"></td></tr>
+      <tr><td class="no">3</td><td><input type="text" data-k="acc3n"></td><td><input type="text" data-k="acc3p"></td><td><input type="text" data-k="acc3h"></td><td><input type="text"></td></tr>
+    </table>
+    <table id="acc2">
+      <colgroup><col style="width:34px"><col><col style="width:70px"><col style="width:48px"><col style="width:52px"></colgroup>
+      <tr><th>ลำดับ<small>(No.)</small></th><th>รายการอุปกรณ์ตกแต่ง<small>(Accessory Items)</small></th><th>ราคา<small>(Price)</small></th><th>ฮอนด้า<small>(Honda)</small></th><th>เทียบเคียง<small>(Other)</small></th></tr>
+      <tr><td class="no">4</td><td><input type="text" data-k="acc4n"></td><td><input type="text" data-k="acc4p"></td><td><input type="text" data-k="acc4h"></td><td><input type="text"></td></tr>
+      <tr><td class="no">5</td><td><input type="text" data-k="acc5n"></td><td><input type="text" data-k="acc5p"></td><td><input type="text" data-k="acc5h"></td><td><input type="text"></td></tr>
+      <tr><td class="no">6</td><td><input type="text" data-k="acc6n"></td><td><input type="text" data-k="acc6p"></td><td><input type="text" data-k="acc6h"></td><td><input type="text"></td></tr>
+    </table>
+  </div>
+
+  <div class="h" style="margin-top:8px">รายการอุปกรณ์ของแถม <span class="s">(FOC Accessory Items)</span></div>
+  <div class="pick" data-html2canvas-ignore="true">
+    <div class="r"><b>✅ เลือกของแถมด่วน</b><span class="s">(ติ๊กแล้วจะใส่ในตารางให้อัตโนมัติ ยังพิมพ์แก้ในตารางได้)</span><button type="button" data-role="pickToggle" style="margin-left:auto">ซ่อน ▲</button></div>
+    <div data-role="pickBody">
+      <div class="chips" data-role="chips"></div>
+      <div class="add"><span class="s">เพิ่มรายการใหม่ในรายการด่วน:</span><input type="text" data-role="newItem"><button type="button" data-role="addItem">+ เพิ่ม</button></div>
+    </div>
+  </div>
+  <div class="tg">
+    <table id="foc1">
+      <colgroup><col style="width:34px"><col><col style="width:48px"><col style="width:52px"></colgroup>
+      <tr><th>ลำดับ<small>(No.)</small></th><th>รายการอุปกรณ์ของแถม<small>(FOC Accessory Items)</small></th><th>ฮอนด้า<small>(Honda)</small></th><th>เทียบเคียง<small>(Other)</small></th></tr>
+    </table>
+    <table id="foc2">
+      <colgroup><col style="width:34px"><col><col style="width:48px"><col style="width:52px"></colgroup>
+      <tr><th>ลำดับ<small>(No.)</small></th><th>รายการอุปกรณ์ของแถม<small>(FOC Accessory Items)</small></th><th>ฮอนด้า<small>(Honda)</small></th><th>เทียบเคียง<small>(Other)</small></th></tr>
+    </table>
+  </div>
+
+  <div class="r" style="margin-top:8px"><b>อื่นๆ</b><span class="s">( Other )</span><input type="text" data-k="focOther"></div>
+  <div class="r"><input type="text"></div>
+
+  <div class="cert">ข้าพเจ้าได้ทำการตรวจเช็ครายการอุปกรณ์ต่างๆ ข้างต้นที่เขียนไว้แล้วในวันที่จอง พบว่าถูกต้อง ตรงตามข้อตกลง จึงลงนามยืนยันไว้เป็นหลักฐาน
+    <small>(I hereby certify checked that all above items on booking date are corrected and signature is given here for confirmation)</small></div>
+
+  <div class="sigs">
+    <div><div class="ln"><input type="text"></div><div class="ln" style="justify-content:space-between"><span>(</span><span>)</span></div><div class="cap">ที่ปรึกษาการขาย<small>(Sales Consultant)</small></div></div>
+    <div><div class="ln"><input type="text"></div><div class="ln" style="justify-content:space-between"><span>(</span><span>)</span></div><div class="cap">ลูกค้า<small>(Customer Name)</small></div></div>
+    <div><div class="ln"><input type="text"></div><div class="ln" style="justify-content:space-between"><span>(</span><span>)</span></div><div class="cap">วันที่จองรถ<small>(Application Date)</small></div></div>
+  </div>
+
+  <div class="rem"><b>หมายเหตุ :</b><span><b>โปรดดูรายละเอียดเงื่อนไขและข้อตกลงการสั่งจองรถยนต์ ด้านหลังเอกสารฉบับนี้</b><br><small>Please see terms and conditions for this car reservation at the back.</small></span></div>
+  <hr>
+
+  <div class="cert" style="margin-top:2px"><b>สำหรับวันรับรถ</b> <span style="font-weight:400">(Delivery Date)</span><br>ข้าพเจ้าได้ทำการตรวจเช็ครายการอุปกรณ์ต่างๆ ข้างต้นเป็นที่เรียบร้อยในวันรับรถ พบว่าถูกต้อง ตรงตามข้อตกลง จึงลงนามยืนยันไว้เป็นหลักฐาน
+    <small>(I hereby certify checked that all above items on delivery date are corrected and signature is given here for confirmation)</small></div>
+
+  <div class="r wrapx" style="margin-top:6px"><b>รายการอุปกรณ์คงค้าง</b><span class="s">(Remaining Accessory Items)</span>
+    <label class="c" style="margin-left:6px"><input type="checkbox" class="cb"><b>ไม่มี</b>&nbsp;<span class="s">(No)</span></label>
+    <label class="c" style="margin-left:6px"><input type="checkbox" class="cb"><b>มี</b>&nbsp;<span class="s">(Yes)</span></label>
+    <b style="margin-left:6px">จำนวนอุปกรณ์คงค้าง</b><span class="s">(Remaining item)</span><input type="text"><b>รายการ</b><span class="s">(Items)</span></div>
+  <div class="r"><b>ได้แก่</b><span class="s">(Details)</span><input type="text"></div>
+  <div class="r"><input type="text"></div>
+
+  <div class="sigs" style="margin-top:22px">
+    <div><div class="ln"><input type="text"></div><div class="ln" style="justify-content:space-between"><span>(</span><span>)</span></div><div class="cap">ที่ปรึกษาการขาย<small>(Sales Consultant)</small></div></div>
+    <div><div class="ln"><input type="text"></div><div class="ln" style="justify-content:space-between"><span>(</span><span>)</span></div><div class="cap">ลูกค้า<small>(Customer Name)</small></div></div>
+    <div><div class="ln"><input type="text"></div><div class="ln" style="justify-content:space-between"><span>(</span><span>)</span></div><div class="cap">วันที่รับรถ<small>(Delivery Date)</small></div></div>
+  </div>
+</section>
+
+</div>
+</div>
+</div>
+</template>
+<div id="sfHost"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1216,6 +1573,130 @@ $('#saveModels').onclick=()=>{
   $('#dlgSettings').close(); renderOpts(); toast('บันทึกการตั้งค่าแล้ว');
 };
 $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถและดอกเบี้ยเริ่มต้น?')){models=clone(DEFAULT_MODELS);defRates=clone(DEFAULT_RATES);renderSettings();} };
+
+/* ================= ฟอร์มขายรถยนต์ (Sales Handover Sheet + Business Memo) ================= */
+let sfRoot=null, sfFocRows=[], sfChipSync=()=>{};
+const sfQ=k=>sfRoot.querySelector('[data-k="'+k+'"]');
+const sfEls=()=>[...sfRoot.querySelectorAll('input')].filter(e=>e.id);
+function sfSet(k,v){ const e=sfQ(k); if(!e) return; if(e.type==='checkbox') e.checked=!!v; else e.value=v==null?'':String(v); }
+const sfN=n=>n?fmt(n):'';
+const sfDate=d=>d?new Date(d).toLocaleDateString('th-TH'):'';
+function sfBuild(){
+  if(sfRoot) return;
+  sfRoot=$('#sfHost').attachShadow({mode:'open'});
+  sfRoot.appendChild($('#sfTpl').content.cloneNode(true));
+  const R=sfRoot, g=id=>R.getElementById(id);
+  // FOC rows 1-20
+  for(let side=0;side<2;side++){ const t=g('foc'+(side+1));
+    for(let i=1;i<=10;i++){ const tr=document.createElement('tr');
+      tr.innerHTML='<td class="no">'+(side*10+i)+'</td><td><input type="text"></td><td><input type="checkbox" class="cb" style="margin:0"></td><td><input type="checkbox" class="cb" style="margin:0"></td>';
+      t.appendChild(tr); } }
+  sfFocRows=[...R.querySelectorAll('#foc1 td.no, #foc2 td.no')].map(td=>td.parentNode);
+  // รหัสช่อง (ใช้เก็บค่าที่กรอก) — ต้องกำหนดก่อนสร้าง chip
+  R.querySelectorAll('input').forEach((e,i)=>{ e.id='f'+i; e.autocomplete='off'; });
+  // toggles
+  const hpT=R.querySelector('[data-role=hpToggle]'), hpX=R.querySelector('[data-role=hpExtra]');
+  hpT.addEventListener('change',()=>{ hpX.hidden=!hpT.checked; });
+  const fT=R.querySelector('[data-role=firstToggle]'), fX=R.querySelector('[data-role=firstRow]');
+  fT.addEventListener('change',()=>{ fX.hidden=!fT.checked; });
+  // ของแถมด่วน
+  const ti=r=>r.querySelector('input[type=text]');
+  const defaults=['ฟรี พ.ร.บ.','ฟิล์มกรองแสงรอบคัน','ฟิล์มเซรามิกกันความร้อน','กล้องบันทึกภาพหน้า-หลัง','พรมปูพื้นรถยนต์','ผ้าคลุมรถ','กรอบป้ายทะเบียน','พ่นกันสนิม 6 ปี 12 ครั้ง','ฟรีค่าแรงเช็คระยะ 5 ปี 20 ครั้ง','บัตรน้ำมัน','ชุดเคลือบสี/ดูแลรถ','ยางอะไหล่/ชุดเครื่องมือ'];
+  const KEY='focPresets1'; let list=defaults.slice();
+  try{ const sv=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(sv)&&sv.length) list=sv; }catch(e){}
+  const chipBox=R.querySelector('[data-role=chips]'), chips=[];
+  function setVal(r,v){ const e=ti(r); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); }
+  function addChip(txt){
+    const l=document.createElement('label'); l.className='chip';
+    const c=document.createElement('input'); c.type='checkbox'; c.className='cb';
+    const sp=document.createElement('span'); sp.textContent=txt;
+    l.appendChild(c); l.appendChild(sp); chipBox.appendChild(l); chips.push([c,txt]);
+    c.addEventListener('change',()=>{
+      if(c.checked){
+        if(sfFocRows.some(r=>ti(r).value===txt)) return;
+        const r=sfFocRows.find(r=>!ti(r).value.trim());
+        if(r) setVal(r,txt); else c.checked=false;
+      } else sfFocRows.forEach(r=>{ if(ti(r).value===txt) setVal(r,''); });
+    });
+  }
+  sfChipSync=()=>chips.forEach(([c,t])=>{ c.checked=sfFocRows.some(r=>ti(r).value===t); });
+  list.forEach(addChip);
+  const ni=R.querySelector('[data-role=newItem]');
+  R.querySelector('[data-role=addItem]').addEventListener('click',()=>{
+    const v=ni.value.trim(); if(!v||list.includes(v)) return;
+    list.push(v); addChip(v); ni.value=''; sfChipSync();
+    try{ localStorage.setItem(KEY,JSON.stringify(list)); }catch(e){}
+  });
+  const pb=R.querySelector('[data-role=pickBody]'), pt=R.querySelector('[data-role=pickToggle]');
+  pt.addEventListener('click',()=>{ pb.hidden=!pb.hidden; pt.textContent=pb.hidden?'แสดง ▼':'ซ่อน ▲'; });
+  // แท็บ
+  const b1=g('t1'), b2=g('t2');
+  const show=n=>{ g('p1').classList.toggle('show',n==1); g('p2').classList.toggle('show',n==2); b1.classList.toggle('on',n==1); b2.classList.toggle('on',n==2); sfFit(); };
+  b1.onclick=()=>show(1); b2.onclick=()=>show(2);
+  g('sfBack').onclick=sfClose;
+  g('sfPrint').onclick=()=>window.print();
+  g('sfRefill').onclick=()=>{ if(confirm('ดึงข้อมูลจากใบเสนอราคาใหม่? (ข้อมูลที่แก้ในฟอร์มจะถูกแทนที่)')){ sfFill(+g('sfOpt').value); } };
+  g('sfOpt').onchange=()=>{ if(confirm('เปลี่ยนแบบ แล้วดึงข้อมูลใหม่? (ข้อมูลที่แก้ในฟอร์มจะถูกแทนที่)')) sfFill(+g('sfOpt').value); else g('sfOpt').value=state.sf?.__o??g('sfOpt').value; };
+  // เก็บค่าที่กรอกไว้ในใบเสนอราคา
+  const save=e=>{ if(!e.target.id||!state) return; state.sf ??= {}; state.sf[e.target.id]=e.target.type==='checkbox'?e.target.checked:e.target.value; if(e.target.closest('#foc1,#foc2')) sfChipSync(); };
+  R.addEventListener('input',save); R.addEventListener('change',save);
+  window.addEventListener('resize',sfFit);
+}
+function sfFit(){ const s=sfRoot&&sfRoot.getElementById('sheet'); if(s) s.style.zoom=Math.min(1,(window.innerWidth-16)/794); }
+function sfClear(){
+  sfEls().forEach(e=>{ if(e.type==='checkbox') e.checked=false; else e.value=''; });
+  sfRoot.querySelectorAll('[data-role=hpToggle],[data-role=firstToggle]').forEach(e=>e.dispatchEvent(new Event('change')));
+}
+function sfSnap(extra){ state.sf={...(extra||{}), __o:+sfRoot.getElementById('sfOpt').value}; sfEls().forEach(e=>{ state.sf[e.id]=e.type==='checkbox'?e.checked:e.value; }); }
+function sfFill(oi){
+  const o=state.opts[oi]; if(!o) return;
+  sfClear(); syncRates(o);
+  const b=base(o), c=costOf(o), cr=calc(o), promo=promoCur(o);
+  const dn=(state.dealerName||'').replace(/^\s*บริษัท\s*/,'').replace(/\s*จำกัด.*$/,'').trim();
+  const car=[o.model,o.type,o.color].filter(Boolean).join(' ');
+  // ฟอร์ม 1
+  sfSet('sale',state.saleName); sfSet('cust',state.custName); sfSet('car',car);
+  if(/แม่สอด/.test(state.dealerAddr||'')) sfSet('brMae',1); else if(/ตาก/.test(state.dealerAddr||'')) sfSet('brTak',1);
+  sfSet('bookDate',sfDate(state.quoteDate));
+  sfSet(o.fin?'fin':'cash',1); if(o.fin) sfSet('finCo',state.financeCo);
+  const pl=promoList(o); if(pl.length){ const pi=Math.min(o.promo|0,2); sfSet('opt'+(pi+1),1); sfSet('campDetail',promo?.label||''); }
+  const camp=promo?.cash>0?promo.cash:(prSum(o)+(o.disc||0)); if(camp) sfSet('campDisc',fmt(camp));
+  const g2=g2gAmt(o);
+  if(g2){ sfSet('g2gOwn',1); sfSet(+(o.pr.gen===true?1:o.pr.gen)>=2?'g2gOwn2':'g2gOwn1',1); sfSet('g2gOwnAmt',fmt(g2)); } else sfSet('g2gNo',1);
+  sfSet('signSale',state.saleName); sfSet('signDate',sfDate(state.quoteDate));
+  // ฟอร์ม 2
+  sfSet('company',dn); sfSet('cust2',state.custName); sfSet('sale2',state.saleName); sfSet('salePhone',state.salePhone); sfSet('custPhone',state.custPhone);
+  sfSet('model',o.model); sfSet('type',o.type); sfSet('color',o.color); sfSet('netPrice',fmt(b.total)); sfSet('appDate',sfDate(state.quoteDate));
+  const reg=num(c.reg), bg=num(c.bg), ins=num(c.ins), acc=num(c.acc);
+  sfSet('pPrice',fmt(b.total)); sfSet('pDown',sfN(b.down)); sfSet('pReg',sfN(reg)); sfSet('pBg',sfN(bg)); sfSet('pIns',sfN(ins)); sfSet('pAcc',sfN(acc));
+  sfSet('pTot',fmt(b.down+reg+bg+ins+acc)); sfSet('pDep',sfN(num(c.book))); sfSet('pDisc',sfN(num(c.disc))); sfSet('pNet',fmt(costTotal(o)));
+  sfSet('insPrem',sfN(ins));
+  if(o.fin){
+    const row=cr.rows.find(x=>!o.termOff[x.m]);
+    sfSet('hpCo',state.financeCo); sfSet('hpDownPct',+b.downPct.toFixed(2)); sfSet('hpDownAmt',fmt(b.down)); sfSet('hpFin',fmt(b.finance));
+    if(row){ sfSet('hpRate',row.r); sfSet('hpMonths',row.m); sfSet('hpInst',fmt(row.inst)); }
+  }
+  accList(o).filter(a=>o.acc?.[a.k]).slice(0,6).forEach((a,i)=>{ sfSet('acc'+(i+1)+'n',a.label); sfSet('acc'+(i+1)+'p',fmt(accPrice(a))); sfSet('acc'+(i+1)+'h','✓'); });
+  const foc=[...(state.lists.gifts||[]).filter(x=>x.on&&x.t).map(x=>x.t), ...((state.lists.special||[]).filter(x=>x.on&&x.t).map(x=>x.t+(x.p?' (มูลค่า '+fmt(x.p)+' บาท)':'')))];
+  foc.slice(0,20).forEach((t,i)=>{ const r=sfFocRows[i]; r.querySelector('input[type=text]').value=t; r.querySelector('input.cb').checked=true; });
+  if(foc.length>20) sfSet('focOther',foc.slice(20).join(', '));
+  sfChipSync(); sfSnap();
+}
+function sfOpen(){
+  sfBuild();
+  const sel=sfRoot.getElementById('sfOpt');
+  sel.innerHTML=state.opts.map((o,i)=>`<option value="${i}">แบบที่ ${i+1}: ${esc(o.model)} ${esc(o.type)}${o.show?'':' (ซ่อน)'}</option>`).join('');
+  const first=Math.max(0,state.opts.findIndex(o=>o.show));
+  if(state.sf && Object.keys(state.sf).length>1){
+    sfClear(); sel.value=Math.min(state.sf.__o|0,state.opts.length-1);
+    sfEls().forEach(e=>{ if(!(e.id in state.sf)) return; if(e.type==='checkbox') e.checked=!!state.sf[e.id]; else e.value=state.sf[e.id]; });
+    sfRoot.querySelectorAll('[data-role=hpToggle],[data-role=firstToggle]').forEach(e=>e.dispatchEvent(new Event('change')));
+    sfChipSync();
+  } else { sel.value=first; sfFill(first); }
+  document.body.classList.add('sf-open'); $('#sfHost').scrollTop=0; sfFit();
+}
+function sfClose(){ document.body.classList.remove('sf-open'); }
+$('#btnSales').onclick=sfOpen;
 
 /* ================= Init ================= */
 renderLogo();
