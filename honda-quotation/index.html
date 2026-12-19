@@ -508,6 +508,8 @@ b,.b{font-weight:700}
 #p1 td.n input[type=text]{border-bottom:0}
 #p1 .sign{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
 #p1 .small{font-size:11px;color:#555;margin-top:6px}
+#p1.fit{display:flex;flex-direction:column}
+#p1.fit .pfoot{margin-top:auto;padding-top:16px}
 #p1 .pfoot{display:flex;justify-content:space-between;color:#555;font-size:12px;margin-top:30px}
 
 #p2{font-size:11.5px;line-height:1.25}
@@ -555,7 +557,7 @@ b,.b{font-weight:700}
   .root{background:#fff}
   .bar{display:none}
   .wrap{padding:0}
-  .sheet{box-shadow:none;width:100%;zoom:1!important;min-height:0;padding:10mm}
+  .sheet{box-shadow:none;width:100%;zoom:1!important;min-height:0;padding:8mm 9mm;overflow:hidden}
   input[type=text]{color:#000}
 }
 </style>
@@ -587,7 +589,7 @@ b,.b{font-weight:700}
       <div class="r"><b>Sale ผู้ดูแล:</b><input type="text" data-k="sale"><b>สาขา:</b><label class="c"><input type="checkbox" class="cb" data-k="brTak">ตาก</label><label class="c"><input type="checkbox" class="cb" data-k="brMae">แม่สอด</label></div>
       <div class="r"><b>ชื่อลูกค้า (ผู้ซื้อ):</b><input type="text" data-k="cust"></div>
       <div class="r"><b>รุ่น / เกรด / สี:</b><input type="text" data-k="car"></div>
-      <div class="r"><b>Ref / คันที่:</b><input type="text" style="max-width:70px"><b>รับจอง:</b><input type="text" style="max-width:80px" data-k="bookDate"><b>ปล่อยรถ:</b><input type="text"></div>
+      <div class="r"><b>Ref / คันที่:</b><input type="text" style="max-width:70px"><b>รับจอง:</b><input type="text" style="max-width:100px;min-width:86px" data-k="bookDate"><b>ปล่อยรถ:</b><input type="text"></div>
       <div class="r" style="margin-top:12px"><b>รูปแบบ:</b><label class="c"><input type="checkbox" class="cb" data-k="cash">เงินสด</label><label class="c"><input type="checkbox" class="cb" data-k="fin">จัดไฟแนนซ์:</label><input type="text" data-k="finCo"></div>
     </div>
     <div class="sec">
@@ -1665,6 +1667,22 @@ function sfBuild(){
   window.addEventListener('resize',sfFit);
 }
 function sfFit(){ const s=sfRoot&&sfRoot.getElementById('sheet'); if(s) s.style.zoom=Math.min(1,(window.innerWidth-16)/794); }
+function sfUnfit(){ if(!sfRoot) return; sfRoot.querySelectorAll('.page').forEach(p=>{ p.style.zoom=''; p.style.width=''; p.style.minHeight=''; p.classList.remove('fit'); }); }
+function sfFitPrint(){      // ย่อให้พอดี A4 หน้าเดียว (แต่ละฟอร์ม)
+  sfUnfit();
+  const pg=sfRoot.querySelector('.page.show'); if(!pg) return;
+  const mm=96/25.4, W=pg.clientWidth, maxH=297*mm-16*mm-6;
+  let z=1;
+  for(let i=0;i<8;i++){
+    pg.style.zoom=z; pg.style.width=(W/z)+'px';
+    const h=pg.scrollHeight*z;
+    if(h<=maxH && (i>0 || z===1)) break;
+    z=Math.max(0.3,z*maxH/h*0.995);
+  }
+  if(pg.id==='p1'){ pg.classList.add('fit'); pg.style.minHeight=(maxH/z-2)+'px'; }
+}
+window.addEventListener('beforeprint',()=>{ if(document.body.classList.contains('sf-open')) sfFitPrint(); });
+window.addEventListener('afterprint',()=>sfUnfit());
 function sfClear(){
   sfEls().forEach(e=>{ if(e.type==='checkbox') e.checked=false; else e.value=''; });
   sfRoot.querySelectorAll('[data-role=hpToggle],[data-role=firstToggle]').forEach(e=>e.dispatchEvent(new Event('change')));
@@ -1735,6 +1753,7 @@ if(priceUpdated) setTimeout(()=>toast('อัปเดตราคารถล�
 renderAll();
 /* auto-fit to one A4 page when printing */
 function fitPrint(){
+  if(document.body.classList.contains('sf-open')) return sfFitPrint();
   const pg=$('#page'); pg.style.zoom=''; pg.style.width='';
   const mmPx=96/25.4, maxH=297*mmPx-4, h=pg.scrollHeight;
   if(h>maxH*0.97){
@@ -1743,7 +1762,7 @@ function fitPrint(){
     pg.style.zoom=z; pg.style.width=(210/z)+'mm';
   }
 }
-function unfit(){const pg=$('#page');pg.style.zoom='';pg.style.width='';}
+function unfit(){ if(sfRoot) sfUnfit(); const pg=$('#page');pg.style.zoom='';pg.style.width='';}
 window.addEventListener('beforeprint',fitPrint); window.addEventListener('afterprint',unfit);
 window.matchMedia('print').addEventListener?.('change',e=>e.matches?fitPrint():unfit());
 window.addEventListener('beforeunload',()=>localStorage.setItem('hq_last',JSON.stringify(state)));
