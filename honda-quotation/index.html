@@ -177,6 +177,13 @@
   ul.plain li{padding:1px 0}
 
   .bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:10px}
+  .tradebox{margin-top:8px}
+  .tradehd{font-weight:700;font-size:13px;margin-bottom:3px}
+  table.trade{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.trade th,table.trade td{border:1px solid var(--line);padding:2px 4px}
+  table.trade th{background:var(--tint);text-align:center;font-weight:700}
+  table.trade input{width:100%;box-sizing:border-box;border:0;background:transparent;font:inherit}
+  table.trade input.num{text-align:right}
   .cost td.k{width:auto}
   .cost td.v{width:110px}
   .cost tr.hd td{font-size:12px;text-align:right;background:var(--tint);line-height:1.25}
@@ -257,6 +264,7 @@
     .lists,.bottom,.compare{gap:8px}
     .compare{grid-template-columns:repeat(var(--pcols,2),minmax(0,1fr))}
     .cost td.hidden-opt{display:none}
+    .tradebox.empty{display:none}
     .promorow.pp-off{display:none}
     .opt.hidden-opt,.dspsec.hidden-opt{display:none}
     .opt,.dspsec,.lists>div,.bottom>div,.gifts-wrap,.sign{break-inside:avoid}
@@ -378,6 +386,11 @@
       </div>
       <div class="box">
         <table class="cost" id="costTbl"></table>
+        <div class="tradebox" id="tradeBox">
+          <div class="tradehd">ตารางเทิร์นรถ <span class="no-print">(ใส่ราคารับเทิร์น → หักในค่าใช้จ่ายวันรับรถทุกแบบ)</span></div>
+          <table class="trade"><tr><th>ยี่ห้อ / รุ่น</th><th>ปี</th><th>ทะเบียน</th><th>เลขไมล์</th><th>ราคารับเทิร์น</th></tr>
+          <tr><td><input data-tr="car"></td><td><input data-tr="year" size="4"></td><td><input data-tr="plate"></td><td><input data-tr="km" class="num money"></td><td><input data-tr="price" class="num money"></td></tr></table>
+        </div>
       </div>
     </div>
     <div>
@@ -686,7 +699,7 @@ b,.b{font-weight:700}
       <div class="pr"><span><b>อื่นๆ</b> <span class="s">(Other)</span></span><input type="text"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
       <div class="pr tot"><span><b>รวมค่าใช้จ่าย</b> <span class="s">(Total Expense)</span></span><input type="text" data-k="pTot"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
       <div class="pr"><span>&nbsp; &nbsp; <b>หัก เงินมัดจำ</b> <span class="s">(Deposit)</span></span><input type="text" data-k="pDep"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
-      <div class="pr"><span><span class="s">(Deduct)</span> <b>เงินค่ารถเก่า</b> <span class="s">(Used Car Trade-in)</span></span><input type="text"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
+      <div class="pr"><span><span class="s">(Deduct)</span> <b>เงินค่ารถเก่า</b> <span class="s">(Used Car Trade-in)</span></span><input type="text" data-k="pTrade"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
       <div class="pr"><span>&nbsp; &nbsp; &nbsp; &nbsp; <b>อื่นๆ</b> <span class="s">(Other)</span></span><input type="text" data-k="pDisc"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
       <div class="pr net"><span><b>รวมค่าใช้จ่ายทั้งสิ้น</b> <span class="s">(Net Total Expense)</span></span><input type="text" data-k="pNet"><span><b>บาท</b> <span class="s">(Baht)</span></span></div>
     </div>
@@ -1251,9 +1264,14 @@ function dspCard(i){
      * ค่างวดช่วงขยายขึ้นอยู่กับดอกเบี้ย ณ วันทำสัญญาต่อขยาย · DSP 7 ปี ต้องดาวน์ 10% ขึ้นไป · ค่างวดเป็นประมาณการ เงื่อนไขตามสถาบันการเงิน</div>
   </div>`;
 }
-const COST_ROWS=[['ins','ค่าเบี้ยประกัน (รวม VAT 7%)'],['reg','ค่าจดทะเบียน'],['acc','อุปกรณ์ติดตั้งเพิ่มเติม'],['bg','เงินต้น (B/G)'],['disc','หัก ส่วนลดพิเศษ',1],['book','หัก เงินจอง',1]];
+const COST_ROWS=[['ins','ค่าเบี้ยประกัน (รวม VAT 7%)'],['reg','ค่าจดทะเบียน'],['acc','อุปกรณ์ติดตั้งเพิ่มเติม'],['bg','เงินต้น (B/G)'],['disc','หัก ส่วนลดพิเศษ',1],['trade','หัก ค่าเทิร์นรถ',1],['book','หัก เงินจอง',1]];
 function costOf(o){ if(!o.cost) o.cost=clone(state.cost||{book:'5,000'}); return o.cost; }
-function costTotal(o){ const c=costOf(o); return base(o).down+num(c.ins)+num(c.reg)+num(c.acc)+num(c.bg)-num(c.disc)-num(c.book); }
+function costTotal(o){ const c=costOf(o); return base(o).down+num(c.ins)+num(c.reg)+num(c.acc)+num(c.bg)-num(c.disc)-num(c.trade)-num(c.book); }
+function renderTrade(){
+  state.trade ??= {};
+  document.querySelectorAll('#tradeBox [data-tr]').forEach(e=>{ const v=state.trade[e.dataset.tr]; e.value=(e.classList.contains('money')&&v)?fmt(num(v)):(v||''); });
+  $('#tradeBox').classList.toggle('empty',!Object.values(state.trade).some(v=>String(v||'').trim()));
+}
 function renderCost(){
   const box=document.querySelector('[data-secbox=cost]'); box.classList.toggle('wide', state.opts.filter(o=>o.show).length>2 || state.opts.length>2);
   const cols=state.opts.map((o,i)=>({o,i}));
@@ -1273,7 +1291,7 @@ function renderOpts(){
   c.style.setProperty('--pcols', Math.min(shown,3));
   c.classList.toggle('c3', n>=3);
   c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
-  renderCost();
+  renderCost(); renderTrade();
   update();
 }
 function update(){
@@ -1438,6 +1456,10 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
 const CLOSING_DEFAULT='ขอขอบพระคุณที่ให้ความไว้วางใจเลือกพิจารณารถยนต์ Honda\nสาขาแม่สอด ยินดีให้บริการและดูแลท่านอย่างดีที่สุด';
 const FIELDS=['closing','quoteNo','quoteDate','validDate','custName','custPhone','financeCo','dealerName','dealerAddr','saleName','salePhone','saleLine','remark'];
 FIELDS.forEach(id=>$('#'+id).addEventListener('input',e=>{state[id]=e.target.value; if(id==='quoteDate'){state.validDate=addDays(e.target.value,30);$('#validDate').value=state.validDate;} update();}));
+$('#tradeBox').addEventListener('input',e=>{ const k=e.target.dataset.tr; if(!k) return; state.trade ??= {}; state.trade[k]=e.target.value;
+  $('#tradeBox').classList.toggle('empty',!Object.values(state.trade).some(v=>String(v||'').trim()));
+  if(k==='price'){ state.opts.forEach(o=>{ costOf(o).trade=e.target.value; }); document.querySelectorAll('#costTbl [data-ck=trade]').forEach(i=>{ const v=num(e.target.value); i.value=v?fmt(v):''; }); update(); } });
+$('#tradeBox').addEventListener('focusout',e=>{ if(e.target.classList.contains('money')){ const v=num(e.target.value); e.target.value=v?fmt(v):''; } });
 $('#costTbl').addEventListener('input',e=>{ const k=e.target.dataset.ck; if(!k) return; costOf(state.opts[+e.target.dataset.ci])[k]=e.target.value; update(); });
 
 function applySec(){
@@ -1669,7 +1691,7 @@ function sfFill(oi){
   sfSet('model',o.model); sfSet('type',o.type); sfSet('color',o.color); sfSet('netPrice',fmt(b.total)); sfSet('appDate',sfDate(state.quoteDate));
   const reg=num(c.reg), bg=num(c.bg), ins=num(c.ins), acc=num(c.acc);
   sfSet('pPrice',fmt(b.total)); sfSet('pDown',sfN(b.down)); sfSet('pReg',sfN(reg)); sfSet('pBg',sfN(bg)); sfSet('pIns',sfN(ins)); sfSet('pAcc',sfN(acc));
-  sfSet('pTot',fmt(b.down+reg+bg+ins+acc)); sfSet('pDep',sfN(num(c.book))); sfSet('pDisc',sfN(num(c.disc))); sfSet('pNet',fmt(costTotal(o)));
+  sfSet('pTot',fmt(b.down+reg+bg+ins+acc)); sfSet('pDep',sfN(num(c.book))); sfSet('pDisc',sfN(num(c.disc))); sfSet('pTrade',sfN(num(c.trade))); sfSet('pNet',fmt(costTotal(o)));
   sfSet('insPrem',sfN(ins));
   if(o.fin){
     const row=cr.rows.find(x=>!o.termOff[x.m]);
