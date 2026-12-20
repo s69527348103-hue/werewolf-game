@@ -1619,8 +1619,7 @@ function sfBuild(){
       t.appendChild(tr); } }
   sfFocRows=[...R.querySelectorAll('#foc1 td.no, #foc2 td.no')].map(td=>td.parentNode);
   // รหัสช่อง (ใช้เก็บค่าที่กรอก) — ต้องกำหนดก่อนสร้าง chip
-  R.querySelectorAll('input').forEach((e,i)=>{ e.id='f'+i; e.autocomplete='off'; });
-  R.querySelectorAll('textarea').forEach((e,i)=>{ e.id='ta'+i; });
+  R.querySelectorAll('input,textarea').forEach((e,i)=>{ e.id='f'+i; e.autocomplete='off'; });
   // toggles
   const hpT=R.querySelector('[data-role=hpToggle]'), hpX=R.querySelector('[data-role=hpExtra]');
   hpT.addEventListener('change',()=>{ hpX.hidden=!hpT.checked; });
@@ -1676,7 +1675,7 @@ function sfAdjust(){      // ข้อความยาว: textarea ขยา�
   sfRoot.querySelectorAll('input[type=text]').forEach(e=>{
     e.style.fontSize=''; if(!e.value||!e.clientWidth) return;
     let fs=parseFloat(getComputedStyle(e).fontSize);
-    while(e.scrollWidth>e.clientWidth+1 && fs>8){ fs-=0.5; e.style.fontSize=fs+'px'; }
+    while(e.scrollWidth>e.clientWidth+1 && fs>9){ fs-=0.5; e.style.fontSize=fs+'px'; }
   });
 }
 function sfUnfit(){ if(!sfRoot) return; sfRoot.querySelectorAll('.page').forEach(p=>{ p.style.zoom=''; p.style.width=''; p.style.minHeight=''; p.classList.remove('fit'); }); }
@@ -1742,7 +1741,7 @@ function sfOpen(){
   const first=Math.max(0,state.opts.findIndex(o=>o.show));
   if(state.sf && Object.keys(state.sf).length>1){
     sfClear(); sel.value=Math.min(state.sf.__o|0,state.opts.length-1);
-    sfEls().forEach(e=>{ if(!(e.id in state.sf)) return; if(e.type==='checkbox') e.checked=!!state.sf[e.id]; else e.value=state.sf[e.id]; });
+    sfEls().forEach(e=>{ const v=state.sf[e.id]; if(e.type==='checkbox'){ if(typeof v==='boolean') e.checked=v; } else if(typeof v==='string') e.value=v; });
     sfRoot.querySelectorAll('[data-role=hpToggle],[data-role=firstToggle]').forEach(e=>e.dispatchEvent(new Event('change')));
     sfChipSync();
   } else { sel.value=first; sfFill(first); }
