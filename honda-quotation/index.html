@@ -482,7 +482,9 @@
 .page{display:none}.page.show{display:block}
 
 input[type=text]{font:inherit;color:#0b2a6b;background:transparent;border:0;border-bottom:1px dotted #777;padding:0 2px;min-width:0;width:100%;outline:none;border-radius:0}
-input[type=text]:focus{background:#fff8d6;border-bottom-color:#c47f00}
+input[type=text]:focus,textarea:focus{background:#fff8d6;border-bottom-color:#c47f00}
+textarea{font:inherit;color:#0b2a6b;background:transparent;border:0;border-bottom:1px dotted #777;padding:0 2px;min-width:0;width:100%;outline:none;border-radius:0;resize:none;overflow:hidden;display:block;line-height:1.35}
+.r>textarea{flex:1}
 .cb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border:1.5px solid #222;background:#fff;margin:0 4px 0 0;vertical-align:-2px;cursor:pointer;flex:none;border-radius:1px}
 .cb:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3.2 3.2L12 3' fill='none' stroke='%230b2a6b' stroke-width='2.2'/%3E%3C/svg%3E") center/100% no-repeat}
 label.c{display:inline-flex;align-items:baseline;white-space:nowrap;cursor:pointer}
@@ -558,7 +560,7 @@ b,.b{font-weight:700}
   .bar{display:none}
   .wrap{padding:0}
   .sheet{box-shadow:none;width:100%;zoom:1!important;min-height:0;padding:8mm 9mm;overflow:hidden}
-  input[type=text]{color:#000}
+  input[type=text],textarea{color:#000}
 }
 </style>
 <div class="root">
@@ -586,7 +588,7 @@ b,.b{font-weight:700}
   <div class="grid2">
     <div class="sec">
       <h2>1. ข้อมูลพื้นฐานการขาย (Basic Info)</h2>
-      <div class="r"><b>Sale ผู้ดูแล:</b><input type="text" data-k="sale"><b>สาขา:</b><label class="c"><input type="checkbox" class="cb" data-k="brTak">ตาก</label><label class="c"><input type="checkbox" class="cb" data-k="brMae">แม่สอด</label></div>
+      <div class="r" style="flex-wrap:wrap;row-gap:2px"><b>Sale ผู้ดูแล:</b><input type="text" data-k="sale" style="flex:1 1 170px"><b>สาขา:</b><label class="c"><input type="checkbox" class="cb" data-k="brTak">ตาก</label><label class="c"><input type="checkbox" class="cb" data-k="brMae">แม่สอด</label></div>
       <div class="r"><b>ชื่อลูกค้า (ผู้ซื้อ):</b><input type="text" data-k="cust"></div>
       <div class="r"><b>รุ่น / เกรด / สี:</b><input type="text" data-k="car"></div>
       <div class="r"><b>Ref / คันที่:</b><input type="text" style="max-width:70px"><b>รับจอง:</b><input type="text" style="max-width:100px;min-width:86px" data-k="bookDate"><b>ปล่อยรถ:</b><input type="text"></div>
@@ -609,7 +611,7 @@ b,.b{font-weight:700}
     <div class="r"><b>แคมเปญประจำเดือน:</b><input type="text" style="max-width:250px"><b style="margin-left:auto">ทางเลือกที่ใช้:</b>
       <label class="c"><input type="checkbox" class="cb" data-k="opt1">ทางเลือกที่ 1</label><label class="c"><input type="checkbox" class="cb" data-k="opt2">ทางเลือกที่ 2</label><label class="c"><input type="checkbox" class="cb" data-k="opt3">ทางเลือกที่ 3</label></div>
     <div class="r"><label class="c"><input type="checkbox" class="cb">แคมเปญพิเศษ (Special)</label></div>
-    <div class="r"><b>รายละเอียดทางเลือก/เงื่อนไขแคมเปญ:</b><input type="text" data-k="campDetail"></div>
+    <div class="r"><b>รายละเอียดทางเลือก/เงื่อนไขแคมเปญ:</b><textarea data-k="campDetail" rows="1"></textarea></div>
     <div class="r"><b>ส่วนลด/เงินช่วยแคมเปญหลัก:</b><input type="text" style="max-width:170px" data-k="campDisc"><span>บาท</span><b style="margin-left:14px">บัตรน้ำมัน:</b><input type="text" style="max-width:170px"><span>บาท</span></div>
     <div class="r"><b>เงื่อนไขเสริม:</b><label class="c"><input type="checkbox" class="cb">Honda Ultimate Care</label><label class="c"><input type="checkbox" class="cb">Service e-Coupon 6,000 บ.</label><label class="c"><input type="checkbox" class="cb">แคมเปญเสริม (ทดลองขับ/มอไซค์/น้ำท่วม):</label><input type="text"></div>
   </div>
@@ -620,7 +622,7 @@ b,.b{font-weight:700}
     <div class="r ind"><label class="c"><input type="checkbox" class="cb" data-k="g2gOwn"><b>1) ใช้ของลูกค้าเอง (สิทธิ์จริง):</b></label><span>จำนวน</span><label class="c"><input type="checkbox" class="cb" data-k="g2gOwn1">1 คัน</label><label class="c"><input type="checkbox" class="cb" data-k="g2gOwn2">2 คัน</label><span>| ยอดเงิน:</span><input type="text" data-k="g2gOwnAmt"><span>บาท</span></div>
     <div class="r ind"><b>↳ กรณีสิทธิ์ลูกค้าเอง ต้องทำ Service Fan:</b><label class="c"><input type="checkbox" class="cb"><b>ทำเรียบร้อยแล้ว (แนบหลักฐาน)</b></label><label class="c"><input type="checkbox" class="cb"><b>ยังไม่ทำ (เหตุผล):</b></label><input type="text"></div>
     <div class="r ind"><label class="c"><input type="checkbox" class="cb"><b>2) หาชื่อคนอื่นมาสวมสิทธิ์:</b></label><span>จำนวน</span><label class="c"><input type="checkbox" class="cb">1 คัน</label><label class="c"><input type="checkbox" class="cb">2 คัน</label><span>| ยอดเงิน:</span><input type="text"><span>บาท</span></div>
-    <div class="r" style="margin-left:34px"><span>- ชื่อเจ้าของสิทธิ์เดิม:</span><input type="text"><b style="font-weight:500">ทะเบียน/VIN เดิม:</b><input type="text"><b style="font-weight:500">ความสัมพันธ์:</b><input type="text"></div>
+    <div class="r" style="margin-left:34px;flex-wrap:wrap;row-gap:2px"><span>- ชื่อเจ้าของสิทธิ์เดิม:</span><input type="text" style="flex:2 1 170px"><b style="font-weight:500">ทะเบียน/VIN เดิม:</b><input type="text" style="flex:1 1 110px"><b style="font-weight:500">ความสัมพันธ์:</b><input type="text" style="flex:1 1 90px"></div>
     <div class="r" style="margin-top:8px"><b>Honda Connect:</b><label class="c"><input type="checkbox" class="cb"><b>ไม่มี</b>&nbsp;(รุ่น/เกรด ไม่รองรับ)</label><label class="c"><input type="checkbox" class="cb"><b>มี และดำเนินการ:</b></label><label class="c"><input type="checkbox" class="cb">ลงทะเบียน/ผูกบัญชีแล้ว</label></div>
     <div class="r"><label class="c"><input type="checkbox" class="cb">เตรียมเอกสารแนะนำส่งมอบวันรับรถ</label></div>
   </div>
@@ -1601,7 +1603,7 @@ $('#resetModels').onclick=()=>{ if(confirm('คืนค่ารุ่นรถ
 /* ================= ฟอร์มขายรถยนต์ (Sales Handover Sheet + Business Memo) ================= */
 let sfRoot=null, sfFocRows=[], sfChipSync=()=>{};
 const sfQ=k=>sfRoot.querySelector('[data-k="'+k+'"]');
-const sfEls=()=>[...sfRoot.querySelectorAll('input')].filter(e=>e.id);
+const sfEls=()=>[...sfRoot.querySelectorAll('input,textarea')].filter(e=>e.id);
 function sfSet(k,v){ const e=sfQ(k); if(!e) return; if(e.type==='checkbox') e.checked=!!v; else e.value=v==null?'':String(v); }
 const sfN=n=>n?fmt(n):'';
 const sfDate=d=>d?new Date(d).toLocaleDateString('th-TH'):'';
@@ -1618,6 +1620,7 @@ function sfBuild(){
   sfFocRows=[...R.querySelectorAll('#foc1 td.no, #foc2 td.no')].map(td=>td.parentNode);
   // รหัสช่อง (ใช้เก็บค่าที่กรอก) — ต้องกำหนดก่อนสร้าง chip
   R.querySelectorAll('input').forEach((e,i)=>{ e.id='f'+i; e.autocomplete='off'; });
+  R.querySelectorAll('textarea').forEach((e,i)=>{ e.id='ta'+i; });
   // toggles
   const hpT=R.querySelector('[data-role=hpToggle]'), hpX=R.querySelector('[data-role=hpExtra]');
   hpT.addEventListener('change',()=>{ hpX.hidden=!hpT.checked; });
@@ -1655,7 +1658,7 @@ function sfBuild(){
   pt.addEventListener('click',()=>{ pb.hidden=!pb.hidden; pt.textContent=pb.hidden?'แสดง ▼':'ซ่อน ▲'; });
   // แท็บ
   const b1=g('t1'), b2=g('t2');
-  const show=n=>{ g('p1').classList.toggle('show',n==1); g('p2').classList.toggle('show',n==2); b1.classList.toggle('on',n==1); b2.classList.toggle('on',n==2); sfFit(); };
+  const show=n=>{ g('p1').classList.toggle('show',n==1); g('p2').classList.toggle('show',n==2); b1.classList.toggle('on',n==1); b2.classList.toggle('on',n==2); sfFit(); sfAdjust(); };
   b1.onclick=()=>show(1); b2.onclick=()=>show(2);
   g('sfBack').onclick=sfClose;
   g('sfPrint').onclick=()=>window.print();
@@ -1663,10 +1666,19 @@ function sfBuild(){
   g('sfOpt').onchange=()=>{ if(confirm('เปลี่ยนแบบ แล้วดึงข้อมูลใหม่? (ข้อมูลที่แก้ในฟอร์มจะถูกแทนที่)')) sfFill(+g('sfOpt').value); else g('sfOpt').value=state.sf?.__o??g('sfOpt').value; };
   // เก็บค่าที่กรอกไว้ในใบเสนอราคา
   const save=e=>{ if(!e.target.id||!state) return; state.sf ??= {}; state.sf[e.target.id]=e.target.type==='checkbox'?e.target.checked:e.target.value; if(e.target.closest('#foc1,#foc2')) sfChipSync(); };
-  R.addEventListener('input',save); R.addEventListener('change',save);
-  window.addEventListener('resize',sfFit);
+  R.addEventListener('input',e=>{ save(e); if(e.target.matches('input[type=text],textarea')) sfAdjust(); }); R.addEventListener('change',save);
+  window.addEventListener('resize',()=>{ sfFit(); sfAdjust(); });
 }
 function sfFit(){ const s=sfRoot&&sfRoot.getElementById('sheet'); if(s) s.style.zoom=Math.min(1,(window.innerWidth-16)/794); }
+function sfAdjust(){      // ข้อความยาว: textarea ขยายความสูง, ช่องพิมพ์ย่อตัวอักษรให้เห็นเต็ม
+  if(!sfRoot) return;
+  sfRoot.querySelectorAll('textarea').forEach(t=>{ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; });
+  sfRoot.querySelectorAll('input[type=text]').forEach(e=>{
+    e.style.fontSize=''; if(!e.value||!e.clientWidth) return;
+    let fs=parseFloat(getComputedStyle(e).fontSize);
+    while(e.scrollWidth>e.clientWidth+1 && fs>8){ fs-=0.5; e.style.fontSize=fs+'px'; }
+  });
+}
 function sfUnfit(){ if(!sfRoot) return; sfRoot.querySelectorAll('.page').forEach(p=>{ p.style.zoom=''; p.style.width=''; p.style.minHeight=''; p.classList.remove('fit'); }); }
 function sfFitPrint(){      // ย่อให้พอดี A4 หน้าเดียว (แต่ละฟอร์ม)
   sfUnfit();
@@ -1679,6 +1691,7 @@ function sfFitPrint(){      // ย่อให้พอดี A4 หน้าเ
     if(h<=maxH && (i>0 || z===1)) break;
     z=Math.max(0.3,z*maxH/h*0.995);
   }
+  sfAdjust();
   if(pg.id==='p1'){ pg.classList.add('fit'); pg.style.minHeight=(maxH/z-2)+'px'; }
 }
 window.addEventListener('beforeprint',()=>{ if(document.body.classList.contains('sf-open')) sfFitPrint(); });
@@ -1720,7 +1733,7 @@ function sfFill(oi){
   const foc=[...(state.lists.gifts||[]).filter(x=>x.on&&x.t).map(x=>x.t), ...((state.lists.special||[]).filter(x=>x.on&&x.t).map(x=>x.t+(x.p?' (มูลค่า '+fmt(x.p)+' บาท)':'')))];
   foc.slice(0,20).forEach((t,i)=>{ const r=sfFocRows[i]; r.querySelector('input[type=text]').value=t; r.querySelector('input.cb').checked=true; });
   if(foc.length>20) sfSet('focOther',foc.slice(20).join(', '));
-  sfChipSync(); sfSnap();
+  sfChipSync(); sfSnap(); sfAdjust();
 }
 function sfOpen(){
   sfBuild();
@@ -1733,7 +1746,7 @@ function sfOpen(){
     sfRoot.querySelectorAll('[data-role=hpToggle],[data-role=firstToggle]').forEach(e=>e.dispatchEvent(new Event('change')));
     sfChipSync();
   } else { sel.value=first; sfFill(first); }
-  document.body.classList.add('sf-open'); $('#sfHost').scrollTop=0; sfFit();
+  document.body.classList.add('sf-open'); $('#sfHost').scrollTop=0; sfFit(); sfAdjust();
 }
 function sfClose(){ document.body.classList.remove('sf-open'); }
 $('#btnSales').onclick=sfOpen;
