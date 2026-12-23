@@ -150,6 +150,9 @@
   .ins th{background:var(--soft);font-size:12px;color:var(--muted);font-weight:600;text-align:right}
   .ins th:first-child{text-align:left}
   .ins td.big{font-weight:800;font-size:15px;color:var(--ink)}
+  .ins td.big input.instin{font:inherit;font-weight:inherit;color:inherit;width:100%;max-width:110px;text-align:right;border:0;border-bottom:1px dashed #bbb;background:transparent;padding:0;box-sizing:border-box}
+  .ins td.big input.instin:focus{background:#fffbe6;outline:none;border-bottom-color:var(--red)}
+  @media print{.ins td.big input.instin{border:0}}
   .ins input.rate{width:62px;display:inline-block}
   .ins tr.best td{background:#f0faf3}
   .ins td.int{color:var(--muted);font-size:12px}
@@ -1263,7 +1266,7 @@ function optHTML(i){
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
     ${terms.map(m=>`<tr data-m="${m}" class="${o.termOff[m]?'off':''}"><td><label class="finchk termchk" title="ติ๊กเพื่อแสดงงวดนี้ในใบเสนอราคา"><input type="checkbox" data-term="${m}" ${o.termOff[m]?'':'checked'}> ${m} งวด <span class="yr">(${+(m/12).toFixed(2)} ปี)</span></label></td>
       <td class="num"><input class="num rate" data-rate="${m}" value="${o.rates[m]}"></td>
-      <td class="num big" data-o="inst${m}"></td></tr>`).join('')}
+      <td class="num big" data-o="inst${m}"><input class="num instin" data-instin="${m}" inputmode="numeric" title="พิมพ์ค่างวดที่ลูกค้าต้องการ แล้วกด Enter — ระบบคำนวณเงินดาวน์ย้อนกลับให้"></td></tr>`).join('')}
     <tr><td colspan="3" class="tiernote" data-o="tier"></td></tr>
    </table>
    `}
@@ -1335,7 +1338,7 @@ function update(){
     el.querySelectorAll('[data-rate]').forEach(inp=>{ if(document.activeElement!==inp) inp.value=o.rates[inp.dataset.rate]??''; inp.classList.toggle('edited',!o.rateAuto); });
     r.rows.forEach(x=>{
       const a=el.querySelector(`[data-o=inst${x.m}]`); if(!a) return;
-      a.textContent=fmt(x.inst);
+      const ii=a.querySelector('input'); if(ii){ if(document.activeElement!==ii) ii.value=fmt(x.inst); } else a.textContent=fmt(x.inst);
     });
     const t=o._tier, tn=el.querySelector('[data-o=tier]');
     tn.innerHTML = t.ks ? `ดอกเบี้ยนอกตาราง (แคมเปญพิเศษกรุงศรี) ดาวน์ ${t.tier?t.tier+'%':'0%*-5%'}`+(o.ksSG&&KS_MAP[o.model]?.[1]?' · SG −0.10%':'')
@@ -1394,7 +1397,16 @@ function onChange(e){
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
   else if(e.target.dataset.dspext){ o.dsp.ext[e.target.dataset.dspext]=+e.target.value; update(); }
+  else if(e.target.dataset.instin){      // พิมพ์ค่างวดที่ต้องการ → คำนวณเงินดาวน์ย้อนกลับ
+    const m=+e.target.dataset.instin, t=num(e.target.value); if(!t){ update(); return; }
+    const tbl=parseRateTable(promoCur(o)?.rates ?? curModel(o)?.rates), minP=tbl.length?tbl[0].down:0;
+    const r=revSolve(o,m,t,base(o).total*minP/100);
+    if(!r){ toast('ค่างวดนี้ต่ำเกินไป ดาวน์เต็มราคาก็ยังไม่ถึง'); renderOpts(); return; }
+    o.downMode='amt'; o.downAmt=r.down; o.rateAuto=true; renderOpts();
+    toast(r.inst<t-50 ? `ดาวน์ขั้นต่ำ ${minP}% ค่างวดอยู่ที่ ${fmt(r.inst)} (ต่ำกว่าที่ต้องการ)` : `ผ่อน ${m} งวด ≈ ${fmt(t)} → ดาวน์ ${fmt(r.down)} บาท (${r.b.downPct.toFixed(1)}%)`);
+  }
 }
+document.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.classList?.contains('instin')) e.target.blur(); });
 function onInput(e){
   const el=e.target.closest('[data-i]'); if(!el) return;
   const o=state.opts[+el.dataset.i], f=e.target.dataset.f, ds=e.target.dataset;
