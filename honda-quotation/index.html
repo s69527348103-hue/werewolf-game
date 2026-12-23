@@ -240,6 +240,15 @@
   .ldopt tr.sep td b{color:var(--ink);font-size:13px}
   .ldgift{margin-top:10px;font-size:12px;border-top:1px solid var(--line);padding-top:6px} .ldgift div{color:var(--muted)}
   @media (max-width:700px){ .ldwrap{grid-template-columns:1fr} .ldlist{max-height:30vh;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px} }
+  .revform{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+  .revform label{display:flex;flex-direction:column;font-size:12.5px;gap:3px}
+  .revform input,.revform select{font:inherit;padding:5px 8px;border:1px solid #ccc;border-radius:6px}
+  table.rev{width:100%;border-collapse:collapse;font-size:14px}
+  table.rev th,table.rev td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+  table.rev th:first-child,table.rev td:first-child{text-align:left}
+  table.rev tr.best td{background:#fff4e5;font-weight:700}
+  table.rev button{padding:3px 10px;font-size:12.5px}
+  .revnote{font-size:12.5px;color:var(--muted);margin-top:8px}
   dialog .foot{padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
   dialog button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
   dialog button.primary{background:var(--red);color:#fff;border-color:var(--red)}
@@ -326,6 +335,7 @@
   <label class="btn">เปลี่ยนโลโก้<input type="file" id="logoFile" accept="image/*"></label>
   <button id="btnAddOpt">+ เพิ่มแบบเปรียบเทียบ</button>
   <button id="btnAddDsp">+ เพิ่มแบบ Double Smile Plan</button>
+  <button id="btnRev">คำนวณย้อนกลับ</button>
   <button id="btnSales">ฟอร์มขายรถยนต์</button>
   <button class="primary" id="btnPrint">พิมพ์ / บันทึก PDF</button>
 </div>
@@ -454,6 +464,20 @@
     <span class="muted" style="font-size:12px;align-self:center">ข้อมูลเก็บในเครื่องนี้เท่านั้น — สำรองเป็นไฟล์ไว้เพื่อย้ายเครื่องหรือกันข้อมูลหาย</span>
     <span><button id="btnBackup">💾 สำรองข้อมูลเป็นไฟล์</button> <label class="btnlike">📂 นำเข้าไฟล์สำรอง<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></span>
   </div>
+</dialog>
+
+<dialog id="dlgRev">
+  <header>คำนวณย้อนกลับ — จากค่างวดที่ลูกค้าต้องการ<span style="cursor:pointer" onclick="dlgRev.close()">✕</span></header>
+  <div class="body">
+    <p class="paste-hint">ใส่ค่างวดที่ลูกค้าอยากผ่อนต่อเดือน ระบบจะหาว่า "ต้องดาวน์เท่าไหร่" ในแต่ละระยะเวลา โดยใช้ตารางดอกเบี้ยของรุ่นนี้ (ตามเงื่อนไขส่วนลดดอกเบี้ยที่ติ๊กไว้ในแบบนั้น)</p>
+    <div class="revform">
+      <label>แบบที่ <select id="revOpt"></select></label>
+      <label>ค่างวดที่ต้องการ (บาท/เดือน) <input id="revTarget" class="num money" value="13,000" inputmode="numeric"></label>
+      <label>ดาวน์ขั้นต่ำ (%) <input id="revMin" class="num" value="0" inputmode="decimal" style="width:70px"></label>
+    </div>
+    <div id="revOut"></div>
+  </div>
+  <div class="foot"><button onclick="dlgRev.close()">ปิด</button></div>
 </dialog>
 
 <dialog id="dlgPaste">
@@ -1750,6 +1774,48 @@ function sfOpen(){
 function sfClose(){ document.body.classList.remove('sf-open'); }
 $('#btnSales').onclick=sfOpen;
 
+/* ================= คำนวณย้อนกลับ: ค่างวดที่ต้องการ → เงินดาวน์ ================= */
+function revInst(o,m,down){          // ค่างวดของงวด m เมื่อดาวน์ = down บาท (ใช้ตารางดอกเบี้ยตามระดับดาวน์)
+  const c=clone(o); c.downMode='amt'; c.downAmt=down; c.rateAuto=true; syncRates(c);
+  const r=calc(c).rows.find(x=>x.m===m); return r?{inst:r.inst,rate:r.r,b:base(c)}:null;
+}
+function revSolve(o,m,target,minDown){
+  const total=base(o).total; let lo=Math.ceil(minDown), hi=Math.floor(total);
+  const ok=d=>{ const r=revInst(o,m,d); return r&&r.inst<=target; };
+  if(!ok(hi)) return null;
+  if(ok(lo)) hi=lo; else while(hi-lo>1){ const mid=(lo+hi)>>1; if(ok(mid)) hi=mid; else lo=mid; }
+  // ปัดขึ้นเป็นหลักร้อยบาทถ้ายังผ่านเป้า (ตัวเลขดาวน์ที่พูดกับลูกค้าได้ง่าย)
+  const r100=Math.ceil(hi/100)*100; const d=(r100<=total&&ok(r100))?r100:hi;
+  return {down:d, ...revInst(o,m,d)};
+}
+function revDefMin(o){ const t=parseRateTable(promoCur(o)?.rates ?? curModel(o)?.rates); return Math.max(t.length?t[0].down:0, Math.round(base(o).downPct)); }   // ขั้นต่ำเริ่มต้น = ดาวน์ปัจจุบันของแบบนั้น
+function revRender(){
+  const o=state.opts[+$('#revOpt').value]; if(!o) return;
+  const target=num($('#revTarget').value), minPct=num($('#revMin').value);
+  const total=base(o).total, out=$('#revOut');
+  if(!target){ out.innerHTML='<p class="revnote">ใส่ค่างวดที่ต้องการ</p>'; return; }
+  const rows=TERMS.map(m=>{ const r=revSolve(o,m,target,total*minPct/100); return r?{m,...r}:{m,none:revInst(o,m,total*0.3)===null?'ไม่มีอัตราดอกเบี้ยของงวดนี้':'ดาวน์เกินราคารถก็ยังไม่ถึงเป้า'}; });
+  const okRows=rows.filter(r=>!r.none), best=okRows.length?okRows.reduce((a,b)=>b.down<a.down?b:a):null;
+  out.innerHTML=`<div class="revnote" style="margin:0 0 6px"><b>${esc(o.model)} ${esc(o.type)}</b> · ราคารวม ${fmt(total)} บาท · ต้องการค่างวดไม่เกิน <b>${fmt(target)}</b> บาท/เดือน</div>
+  <table class="rev"><tr><th>ระยะเวลา</th><th>ดาวน์ที่ต้องใช้</th><th>ดาวน์ %</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวดที่ได้</th><th>ยอดจัด</th><th></th></tr>
+  ${rows.map(r=>r.none?`<tr><td>${r.m} งวด (${+(r.m/12).toFixed(2)} ปี)</td><td colspan="6" style="text-align:left;color:#999">${r.none}</td></tr>`
+   :`<tr class="${best&&r.m===best.m?'best':''}"><td>${r.m} งวด (${+(r.m/12).toFixed(2)} ปี)</td><td>${fmt(r.down)}</td><td>${r.b.downPct.toFixed(1)}%</td><td>${r.rate}</td><td>${fmt(r.inst)}</td><td>${fmt(r.b.finance)}</td><td><button data-revuse="${r.m}" data-down="${r.down}">ใช้ค่านี้</button></td></tr>`).join('')}
+  </table>
+  <div class="revnote">แถวสีส้ม = ดาวน์น้อยที่สุดที่ทำได้ · ดอกเบี้ยเปลี่ยนตามระดับเงินดาวน์ในตารางของรุ่น จึงคำนวณให้ใหม่ทุกครั้ง · "ใช้ค่านี้" จะตั้งเงินดาวน์ของแบบนั้นตามตัวเลข และแสดงเฉพาะงวดที่เลือกในใบเสนอราคา${o.kind==='dsp'?' · แบบ Double Smile Plan คิดค่างวดคนละสูตร ตารางนี้ใช้ตารางปกติ':''}</div>`;
+}
+$('#btnRev').onclick=()=>{
+  $('#revOpt').innerHTML=state.opts.map((o,i)=>`<option value="${i}">แบบที่ ${i+1}: ${esc(o.model)} ${esc(o.type)}</option>`).join('');
+  const first=Math.max(0,state.opts.findIndex(o=>o.show)); $('#revOpt').value=first;
+  $('#revMin').value=revDefMin(state.opts[first]);
+  revRender(); dlgRev.showModal();
+};
+$('#revOpt').onchange=()=>{ const o=state.opts[+$('#revOpt').value]; $('#revMin').value=revDefMin(o); revRender(); };
+$('#revTarget').addEventListener('input',revRender); $('#revMin').addEventListener('input',revRender);
+$('#revTarget').addEventListener('focusout',e=>{ const v=num(e.target.value); e.target.value=v?fmt(v):''; });
+$('#revOut').addEventListener('click',e=>{ const b=e.target.closest('[data-revuse]'); if(!b) return;
+  const o=state.opts[+$('#revOpt').value], m=+b.dataset.revuse; o.downMode='amt'; o.downAmt=+b.dataset.down; o.rateAuto=true; o.fin=true; o.termOff={}; TERMS.forEach(t=>{ if(t!==m) o.termOff[t]=true; });
+  renderOpts(); dlgRev.close(); toast('ตั้งเงินดาวน์ '+fmt(o.downAmt)+' บาท / '+m+' งวด แล้ว'); });
+
 /* ================= Init ================= */
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
@@ -1767,6 +1833,7 @@ renderAll();
 function fitPrint(){
   if(document.body.classList.contains('sf-open')) return sfFitPrint();
   const pg=$('#page'); pg.style.zoom=''; pg.style.width='';
+  if(!window.matchMedia('print').matches) return;   // วัดได้เฉพาะตอนเลย์เอาต์แบบพิมพ์ (บนมือถือจอแคบวัดบนหน้าจอแล้วเพี้ยน → เนื้อหาหาย)
   const mmPx=96/25.4, maxH=297*mmPx-4, h=pg.scrollHeight;
   if(h>maxH*0.97){
     let z=maxH*0.96/h;
