@@ -1043,9 +1043,17 @@ const g2gAmt = o => { if(promoCur(o)?.noG2G) return 0; const t=G2G[o.model], n=+
 const PROMOS = [      // โปรส่วนลดเงินสด (ติ๊กเลือก) — หักจากราคารถ
   {k:'local', label:'ลูกค้าในพื้นที่', v:10000}];
 const prSum = o => g2gAmt(o) + (promoCur(o)?.noG2G?0:PROMOS.reduce((a,d)=>a+(o.pr?.[d.k]?d.v:0),0));
+// ===== Honda Leasing (HLTC-NM 11/2026) =====
+const HLT_KB  = '10:5.15/5.35/5.45/5.55; 15:4.25/4.55/4.65/5.05; 20:4.15/4.25/4.35/4.55; 30.01:4.25/4.35/4.45/4.65; 35.01:4.35/4.45/4.55/4.75; 40.01:4.45/4.55/4.65/4.85';  // ตาราง 3 Kick Back / ตาราง 4 ฟรีประกันภัย (ยอดจัด ≥ 350,000)
+const HLT_GOV = '0:3.77/4.11; 15:3.33/3.44/3.66/4.11';   // ตาราง 2 ข้าราชการ / พนักงานรัฐวิสาหกิจ / อาชีพพิเศษ
+const HLT_TERMS = [48,60,72,84];
+const HLT_KB_AMT = {'City':20000,'City Hatchback':20000,'BR-V':20000,'WR-V':20000,'Civic':22000,'HR-V':22000,'All New HR-V 2027':22000,'CR-V':22000,'Accord':22000,'STEP WGN':22000,'e:N1':22000,'e:N2':22000};
+const hltTable = o => (o.kb||o.fi) ? HLT_KB : o.gov ? HLT_GOV : null;
 const RATE_DISC = [   // ส่วนลดดอกเบี้ยเพิ่มเติม (ติ๊กเลือก) — หักจากอัตราดอกเบี้ยทุกงวด
   {k:'first', label:'ชำระค่างวดแรกในวันรับรถ', v:0.10},
-  {k:'job',   label:'อาชีพพนักงานเงินเดือน / ข้าราชการ', v:0.10},
+  {k:'job',   label:'อาชีพพนักงานเงินเดือน / ข้าราชการ / อาชีพพิเศษ', v:0.10},
+  {k:'fj',    label:'Honda Leasing · First Jobber (เริ่มทำงานครั้งแรก)', v:0.10},
+  {k:'yto',   label:"Honda Leasing · You're the One", v:0.15},
   {k:'car',   label:'มีรถยนต์เป็นชื่อของตนเอง', v:0.15}];
 const rdSum = o => RATE_DISC.reduce((a,d)=>a+(o.rd?.[d.k]?d.v:0),0);
 const RT_TERMS = [48,60,72,84,99];   // ลำดับคอลัมน์ในตารางดอกเบี้ยปกติ
@@ -1130,6 +1138,12 @@ function parseRateTable(str, terms=RT_TERMS){
 }
 const curModel = o => models.find(m=>m.model===o.model&&m.type===o.type);
 function tableRates(o, downPct){
+  const hlt=hltTable(o);
+  if(hlt){
+    const tbl=parseRateTable(hlt,HLT_TERMS); let pick=tbl[0];
+    tbl.forEach(t=>{ if(downPct+1e-6>=t.down) pick=t; });
+    return {tier:pick.down, row:{...pick.row}, below:downPct+1e-6<tbl[0].down, hlt:true};
+  }
   const ks = o.ks && KS_MAP[o.model];
   if(ks){
     const tbl=parseRateTable(ks[0],KS_TERMS); let pick=tbl[0];
@@ -1147,7 +1161,7 @@ function tableRates(o, downPct){
 
 /* ================= State ================= */
 function normOpt(o){
-  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.rd ??= {}; o.pr ??= {}; o.hl ??= false; o.promo ??= 0; o.acc ??= {};
+  o.show ??= true; o.rateAuto ??= true; o.disc ??= 0; o.fin ??= true; o.termOff ??= {}; o.ks ??= false; o.ksSG ??= false; o.kb ??= false; o.fi ??= false; o.gov ??= false; o.rd ??= {}; o.pr ??= {}; o.hl ??= false; o.promo ??= 0; o.acc ??= {};
   o.dsp ??= {}; o.dsp.on ??= false; o.dsp.cust ??= CUST_TYPES[0];
   o.dsp.ext ??= {...DSP_EXT_DEF}; o.dsp.auto ??= true; o.dsp.rate ??= {}; o.dsp.rv ??= {}; o.dsp.ex ??= 3.19;
   return o;
@@ -1185,7 +1199,7 @@ function base(o){
 }
 function syncRates(o){           // เติมดอกเบี้ยตามตาราง (ถ้ายังไม่ได้แก้เอง)
   const b=base(o), t=tableRates(o,b.downPct);
-  o._tier=t; if(o.rateAuto){ const rd=rdSum(o)+(hlOn(o)?HL_DISC:0); o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=Math.max(0,+(t.row[m]-rd).toFixed(2)); }); }
+  o._tier=t; if(o.rateAuto){ const rd=hltTable(o)?0:rdSum(o)+(hlOn(o)?HL_DISC:0); o.rates={}; TERMS.forEach(m=>{ if(t.row[m]!==undefined) o.rates[m]=Math.max(0,+(t.row[m]-rd).toFixed(2)); }); }
   if(dspModel(o.model) && !custOptions(o).includes(o.dsp.cust)){ o.dsp.cust=CUST_TYPES[0]; o.dsp.auto=true; }
   const d=dspDefaults(o);
   o._dspOk=!!d;
@@ -1261,6 +1275,12 @@ function optHTML(i){
        :`<span class="muted">ดอกเบี้ยนอกตาราง: ไม่มีรุ่นนี้ในแคมเปญกรุงศรี</span>`}
      <div style="margin-top:3px">${HL_MAP[o.model]?`<label title="ไม่สามารถใช้ร่วมกับแคมเปญกรุงศรีได้"><input type="checkbox" data-f="hl" ${o.hl?'checked':''}> แคมเปญพิเศษ <b>Honda Loyalty −0.15%</b> <span class="muted">(${HL_MAP[o.model]})</span></label>`
        :`<span class="muted">Honda Loyalty: รุ่นนี้ไม่ร่วมรายการ</span>`}</div>
+   </div>
+   <div class="rdbar hltbar" ${o.fin?'':'style="display:none"'}>
+     <div class="rdhd">Honda Leasing (ตารางดอกเบี้ย HLTC-NM 11/2026)</div>
+     <label class="${o.gov?'on':''}"><input type="checkbox" data-f="gov" ${o.gov?'checked':''}><span class="ck">✓</span> Honda Leasing · ตารางข้าราชการ / รัฐวิสาหกิจ / อาชีพพิเศษ <span class="muted">(ดาวน์ 0% หรือ 15%)</span></label>
+     ${HLT_KB_AMT[o.model]?`<label class="${o.kb?'on':''}"><input type="checkbox" data-f="kb" ${o.kb?'checked':''}><span class="ck">✓</span> Honda Leasing · ดอกเบี้ย <b>Kick Back</b> <span class="muted">(รับค่าช่วยเหลือการขายเพิ่ม ${fmt(HLT_KB_AMT[o.model])} บาท · ยอดจัด ≥ 350,000)</span></label>
+     <label class="${o.fi?'on':''}"><input type="checkbox" data-f="fi" ${o.fi?'checked':''}><span class="ck">✓</span> Honda Leasing · ดอกเบี้ย<b>ฟรีประกันภัย</b> <span class="muted">(ยอดจัด ≥ 350,000)</span></label>`:'<span class="muted">Kick Back / ฟรีประกันภัย: ไม่มีรุ่นนี้ในตาราง</span>'}
    </div>
    <table class="ins" ${o.fin?'':'style="display:none"'}>
     <tr><th>ระยะเวลา</th><th>ดอกเบี้ย %/ปี</th><th>ค่างวด/เดือน</th></tr>
@@ -1341,7 +1361,9 @@ function update(){
       const ii=a.querySelector('input'); if(ii){ if(document.activeElement!==ii) ii.value=fmt(x.inst); } else a.textContent=fmt(x.inst);
     });
     const t=o._tier, tn=el.querySelector('[data-o=tier]');
-    tn.innerHTML = t.ks ? `ดอกเบี้ยนอกตาราง (แคมเปญพิเศษกรุงศรี) ดาวน์ ${t.tier?t.tier+'%':'0%*-5%'}`+(o.ksSG&&KS_MAP[o.model]?.[1]?' · SG −0.10%':'')
+    tn.innerHTML = t.hlt ? `Honda Leasing ${o.gov?'ตารางข้าราชการ/รัฐวิสาหกิจ/อาชีพพิเศษ':(o.kb?'Kick Back':'ฟรีประกันภัย')} ดาวน์ ${t.tier}%`+(t.below?' <b>(ดาวน์ต่ำกว่าตาราง)</b>':'')+(o.kb&&HLT_KB_AMT[o.model]?` · รับค่าช่วยเหลือการขายเพิ่ม ${fmt(HLT_KB_AMT[o.model])} บาท`:'')+((o.kb||o.fi)&&r.finance<350000?' · <b>ยอดจัดต่ำกว่า 350,000</b>':'')
+        + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>') :
+      t.ks ? `ดอกเบี้ยนอกตาราง (แคมเปญพิเศษกรุงศรี) ดาวน์ ${t.tier?t.tier+'%':'0%*-5%'}`+(o.ksSG&&KS_MAP[o.model]?.[1]?' · SG −0.10%':'')
         + (o.rateAuto?'':' · <b>แก้ไขเอง</b> <a href="#" class="no-print" data-act="rateReset">↺ ใช้ตาราง</a>') :
       (t.tier==null? 'ดอกเบี้ยตั้งต้น (ไม่มีตารางของรุ่นนี้ — แก้ได้)' :
         `อัตราตามตาราง ดาวน์ ${t.tier}%`+(t.below?` <b>(ดาวน์ต่ำกว่าตาราง)</b>`:''))
@@ -1392,8 +1414,13 @@ function onChange(e){
   else if(e.target.dataset.acc){ o.acc[e.target.dataset.acc]=e.target.checked; o.rateAuto=true; renderOpts(); }
   else if(e.target.dataset.g2g!==undefined){ o.pr.gen=+e.target.value; o.rateAuto=true; renderOpts(); }
   else if(e.target.dataset.pr){ o.pr[e.target.dataset.pr]=e.target.checked; o.rateAuto=true; renderOpts(); }
-  else if(e.target.dataset.rd){ o.rd[e.target.dataset.rd]=e.target.checked; o.rateAuto=true; renderOpts(); }
-  else if(f==='ks'||f==='ksSG'||f==='hl'){ o[f]=e.target.checked; if(f==='hl'&&o.hl) o.ks=false; if(f==='ks'&&o.ks) o.hl=false; o.rateAuto=true; renderOpts(); }
+  else if(e.target.dataset.rd){ const k=e.target.dataset.rd; o.rd[k]=e.target.checked; if(o.rd[k]&&k==='fj') o.rd.yto=false; if(o.rd[k]&&k==='yto') o.rd.fj=false; o.rateAuto=true; renderOpts(); }
+  else if(f==='ks'||f==='ksSG'||f==='hl'||f==='kb'||f==='fi'||f==='gov'){
+    o[f]=e.target.checked;
+    if(f==='hl'&&o.hl){ o.ks=false; o.kb=o.fi=o.gov=false; }
+    if(f==='ks'&&o.ks){ o.hl=false; o.kb=o.fi=o.gov=false; }
+    if((f==='kb'||f==='fi'||f==='gov')&&o[f]){ o.ks=false; o.hl=false; ['kb','fi','gov'].forEach(k=>{ if(k!==f) o[k]=false; }); }
+    o.rateAuto=true; renderOpts(); }
   else if(f==='dspOn'){ o.dsp.on=e.target.checked; renderOpts(); }
   else if(f==='dspCust'){ o.dsp.cust=e.target.value; o.dsp.auto=true; renderOpts(); }
   else if(e.target.dataset.dspext){ o.dsp.ext[e.target.dataset.dspext]=+e.target.value; update(); }
