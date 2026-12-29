@@ -159,24 +159,6 @@
 
   .lists{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .gifts-wrap{margin-top:10px}
-  .hltwrap{margin-top:10px;break-inside:avoid}
-  .hltsub{font-weight:400;font-size:12px;opacity:.8}
-  .hltgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
-  .hltbox{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff}
-  .hltbox.off:not(:hover){opacity:.75}
-  .hlthd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;background:var(--tint);padding:5px 8px;cursor:pointer;font-size:13px}
-  .hlthd input{width:auto;accent-color:var(--red);align-self:center}
-  .hltsub2{font-size:11.5px;color:var(--muted);flex-basis:100%;padding-left:22px}
-  .hltwrap select{font:inherit;padding:2px 6px;border:1px solid #ccc;border-radius:6px;max-width:240px;background:#fff;color:#000}
-  table.hlt{width:100%;border-collapse:collapse;font-size:12.5px}
-  table.hlt th,table.hlt td{border:1px solid var(--line);padding:3px 4px;text-align:center}
-  table.hlt th{background:#fff}
-  table.hlt td.dn{text-align:left;font-weight:700;white-space:nowrap}
-  table.hlt td small{display:block;color:var(--muted);font-size:11px;font-weight:400}
-  table.hlt tr.cur td{background:#fff4e5}
-  table.hlt tr.na td{opacity:.4;text-decoration:line-through}
-  table.hlt button{padding:1px 8px;font-size:12px}
-  .hltnote{font-size:11.5px;color:var(--muted);padding:4px 8px}
   ul.checks.cols2{columns:2;column-gap:16px}
   ul.checks.cols2 li{break-inside:avoid}
   #docs li .n::before{content:counter(i) ".";color:var(--muted)}
@@ -285,10 +267,6 @@
     @page{size:A4;margin:0}
     body{background:#fff}
     #sfHost{position:static;overflow:visible}
-    .hltwrap.empty,.hltbox.off{display:none}
-    .hltgrid{grid-template-columns:1fr 1fr}
-    .hltwrap .hltnote{display:none}
-    .hlthd input{display:none}
     .toolbar,.toast,.no-print,.sec-title .add,ul.checks li .del{display:none!important}
     .page{margin:0;box-shadow:none;width:210mm;min-height:auto;padding:8mm 10mm 6mm;font-size:12.5px}
     td,th{padding:1.5px 6px}
@@ -390,12 +368,6 @@
   </div>
 
   <div class="compare" id="compare"></div>
-
-  <div class="hltwrap" id="hltWrap">
-    <div class="sec-title"><span>ตารางดอกเบี้ย Honda Leasing <span class="hltsub">(HLTC-NM 11/2026)</span></span>
-      <span class="no-print" style="font-weight:400;font-size:12px"><label>คิดจากแบบที่ <select id="hltOpt"></select></label> · ติ๊กที่หัวตารางที่ต้องการให้แสดงในใบเสนอราคา</span></div>
-    <div class="hltgrid" id="hltGrid"></div>
-  </div>
 
   <div class="gifts-wrap" data-secbox="gifts">
     <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="gifts" checked></label>รายการของแถม</span>
@@ -1350,7 +1322,7 @@ function renderOpts(){
   c.style.setProperty('--pcols', Math.min(shown,3));
   c.classList.toggle('c3', n>=3);
   c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
-  renderCost(); renderTrade(); renderHlt();
+  renderCost(); renderTrade();
   update();
 }
 function update(){
@@ -1855,57 +1827,6 @@ $('#revTarget').addEventListener('focusout',e=>{ const v=num(e.target.value); e.
 $('#revOut').addEventListener('click',e=>{ const b=e.target.closest('[data-revuse]'); if(!b) return;
   const o=state.opts[+$('#revOpt').value], m=+b.dataset.revuse; o.downMode='amt'; o.downAmt=+b.dataset.down; o.rateAuto=true; o.fin=true; o.termOff={}; TERMS.forEach(t=>{ if(t!==m) o.termOff[t]=true; });
   renderOpts(); dlgRev.close(); toast('ตั้งเงินดาวน์ '+fmt(o.downAmt)+' บาท / '+m+' งวด แล้ว'); });
-
-/* ================= ตารางดอกเบี้ย Honda Leasing (แยกจากแบบเปรียบเทียบ) ================= */
-// ที่มา: HLTC-NM 11/2026 — คอลัมน์ [48, 60, 72, 84 งวด] (12-48 เดือน = 48)
-const HLT_T=[48,60,72,84];
-const HLT_A={10:[3.55,3.95,4.25,4.65],15:[3.05,3.25,3.65,4.15],20:[2.45,2.65,3.05,3.65],25:[2.25,2.49,2.89,3.45]};            // New City / City / BR-V / WR-V
-const HLT_C={10:[3.29,3.69,3.79,4.69],15:[2.69,2.79,3.19,3.59],20:[2.29,2.39,2.69,3.09],25:[1.99,2.29,2.59,2.79],30:[1.85,2.15,2.45,2.65]}; // Civic / HR-V / CR-V / Accord / STEP WGN / e:N1 / e:N2
-const HLT_GOV={0:[3.77,4.11],15:[3.33,3.44,3.66,4.11]};                                                                          // ตาราง 2
-const HLT_KB=[[10,'10%',[5.15,5.35,5.45,5.55]],[15,'15%',[4.25,4.55,4.65,5.05]],[20,'20% - 30%',[4.15,4.25,4.35,4.55]],[30,'>30% - 35%',[4.25,4.35,4.45,4.65]],[35,'>35% - 40%',[4.35,4.45,4.55,4.75]],[40,'>40% - 50%',[4.45,4.55,4.65,4.85]]]; // ตาราง 3 Kick Back / 4 ฟรีประกันภัย
-const HLT_GRP={'City':['A',1],'City Hatchback':['A',1],'BR-V':['A',0],'WR-V':['A',0],'Civic':['C',0],'HR-V':['C',0],'All New HR-V 2027':['C',0],'Accord':['C',0],'CR-V':['C',0],'STEP WGN':['C',0],'e:N1':['C',0],'e:N2':['C',0,1]}; // [ตาราง, มี FJ/YTO, ห้ามอาชีพพิเศษ]
-const HLT_KBAMT={'City':20000,'City Hatchback':20000,'BR-V':20000,'WR-V':20000,'Civic':22000,'HR-V':22000,'All New HR-V 2027':22000,'CR-V':22000,'Accord':22000,'STEP WGN':22000,'e:N1':22000,'e:N2':22000};
-const HLT_KINDS=[
-  ['gen','ลูกค้าทั่วไป','ตาราง 1 · อัตรามาตรฐาน',0],
-  ['fj','First Jobber','ตาราง 1 · ลดจากลูกค้าทั่วไป 0.10%',0.10],
-  ['yto',"You're the One",'ตาราง 1 · ลดจากลูกค้าทั่วไป 0.15%',0.15],
-  ['occ','อาชีพพิเศษ','ข้าราชการ / รัฐวิสาหกิจ / เงินเดือนผ่านบัญชีธนาคาร · ลด 0.10%',0.10],
-  ['gov','ตารางข้าราชการ / รัฐวิสาหกิจ / อาชีพพิเศษ','ตาราง 2 · ดาวน์ 0% และ 15%',0],
-  ['kb','ดอกเบี้ย Kick Back','ตาราง 3 · รับค่าช่วยเหลือการขายเพิ่ม · ยอดจัด ≥ 350,000',0],
-  ['fi','ดอกเบี้ยฟรีประกันภัย','ตาราง 4 · ยอดจัด ≥ 350,000',0]];
-function hltState(){ const h=state.hlt ??= {opt:0,on:{}}; h.on ??= {}; return h; }
-function hltAvail(o,k){ const g=HLT_GRP[o.model]; if(!g) return false;
-  if(k==='fj'||k==='yto') return !!g[1]; if(k==='occ') return !g[2]; if(k==='kb'||k==='fi') return !!HLT_KBAMT[o.model]; return true; }
-function hltRows(o,k){
-  const total=base(o).total, mk=(label,down,r)=>({label,down,rates:r,fin:total*(1-down/100)});
-  if(k==='gov') return Object.keys(HLT_GOV).map(d=>mk(d+'%',+d,HLT_GOV[d]));
-  if(k==='kb'||k==='fi') return HLT_KB.map(([d,l,r])=>{ const x=mk(l,d,r); x.na=x.fin<350000; return x; });
-  const g=HLT_GRP[o.model], tbl=g[0]==='A'?HLT_A:HLT_C, disc=HLT_KINDS.find(x=>x[0]===k)[3];
-  return Object.keys(tbl).map(d=>mk(d+'%',+d,tbl[d].map(v=>+(v-disc).toFixed(2))));
-}
-function renderHlt(){
-  const h=hltState(), grid=$('#hltGrid'); if(!grid) return;
-  const sel=$('#hltOpt'); sel.innerHTML=state.opts.map((o,i)=>`<option value="${i}">แบบที่ ${i+1}: ${esc(o.model)} ${esc(o.type)}</option>`).join('');
-  if(h.opt>=state.opts.length) h.opt=0; sel.value=h.opt;
-  const o=state.opts[h.opt], curDown=base(o).downPct;
-  $('#hltWrap').classList.toggle('empty',!HLT_KINDS.some(([k])=>h.on[k]&&hltAvail(o,k)));
-  if(!HLT_GRP[o.model]){ grid.innerHTML='<div class="hltnote">รุ่นนี้ไม่มีในตารางดอกเบี้ย Honda Leasing</div>'; return; }
-  grid.innerHTML=HLT_KINDS.filter(([k])=>hltAvail(o,k)).map(([k,t,sub])=>{
-    const rows=hltRows(o,k); let cur=-1; rows.forEach((x,i)=>{ if(curDown+1e-6>=x.down) cur=i; });
-    return `<div class="hltbox ${h.on[k]?'':'off'}"><label class="hlthd"><input type="checkbox" data-hon="${k}" ${h.on[k]?'checked':''}> <b>${t}</b><span class="hltsub2">${sub}${k==='kb'?` (+${fmt(HLT_KBAMT[o.model])} บาท)`:''}</span></label>
-    <table class="hlt"><tr><th>ดาวน์</th>${HLT_T.map(m=>`<th>${m===48?'12-48':m} งวด</th>`).join('')}<th class="no-print"></th></tr>
-    ${rows.map((x,i)=>`<tr class="${i===cur?'cur':''} ${x.na?'na':''}"><td class="dn">${x.label}<small>${fmt(base(o).total*x.down/100)}</small></td>
-      ${HLT_T.map((m,j)=>{ const rt=x.rates[j]; if(rt==null) return '<td style="background:#222"></td>'; const f=x.fin, ins=Math.ceil((f+f*rt/100*(m/12))/m); return `<td><b>${rt.toFixed(2)}%</b><small>${fmt(ins)}</small></td>`; }).join('')}
-      <td class="no-print">${x.na?'':`<button data-huse="${k}:${i}">ใช้</button>`}</td></tr>`).join('')}</table></div>`; }).join('')
-    +`<div class="hltnote" style="grid-column:1/-1">${esc(o.model)} ${esc(o.type)} · ราคารวม ${fmt(base(o).total)} บาท · ตัวเลขใหญ่ = ดอกเบี้ย %/ปี · ตัวเล็ก = ค่างวด/เดือน (บาท) · ใต้ดาวน์ = เงินดาวน์ (บาท) · ดอกเบี้ยรับขั้นต่ำ 40,000 บาท · แถวสีส้ม = ดาวน์ปัจจุบันของแบบนี้</div>`;
-}
-$('#hltWrap').addEventListener('change',e=>{ const t=e.target, h=hltState();
-  if(t.id==='hltOpt'){ h.opt=+t.value; renderHlt(); }
-  else if(t.dataset.hon){ h.on[t.dataset.hon]=t.checked; renderHlt(); } });
-$('#hltGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-huse]'); if(!b) return;
-  const [k,i]=b.dataset.huse.split(':'), h=hltState(), o=state.opts[h.opt], x=hltRows(o,k)[+i];
-  o.downMode='pct'; o.downPct=x.down; o.rateAuto=false; o.rates={}; HLT_T.forEach((m,j)=>{ if(x.rates[j]!=null) o.rates[m]=x.rates[j]; });
-  renderOpts(); toast('ตั้งดาวน์ '+x.label+' และดอกเบี้ย Honda Leasing ให้แบบที่ '+(h.opt+1)+' แล้ว'); });
 
 /* ================= Init ================= */
 renderLogo();
