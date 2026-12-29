@@ -159,6 +159,25 @@
 
   .lists{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .gifts-wrap{margin-top:10px}
+  .hltwrap{margin-top:10px;break-inside:avoid}
+  [data-secbox=hlt].sec-off>.box{opacity:1}
+  .hltctl label{white-space:nowrap}
+  .hltsub{font-weight:400;font-size:12px;opacity:.8}
+  .hltctl{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:6px 8px;font-size:13px;border-bottom:1px solid var(--line)}
+  .hltctl select{font:inherit;padding:3px 6px;border:1px solid #ccc;border-radius:6px;max-width:260px}
+  .hltctl label{cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+  .hltctl input{width:auto;accent-color:var(--red)}
+  .hltgrp{display:inline-flex;gap:14px;flex-wrap:wrap}
+  .hltctl .dis{opacity:.4;cursor:not-allowed}
+  table.hlt{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.hlt th,table.hlt td{border:1px solid var(--line);padding:3px 5px;text-align:center}
+  table.hlt th{background:var(--tint)}
+  table.hlt td.dn{text-align:left;font-weight:700;white-space:nowrap}
+  table.hlt td small{display:block;color:var(--muted);font-size:11px}
+  table.hlt tr.cur td{background:#fff4e5}
+  table.hlt tr.na td{opacity:.4;text-decoration:line-through}
+  table.hlt button{padding:1px 8px;font-size:12px}
+  .hltnote{font-size:11.5px;color:var(--muted);padding:4px 8px}
   ul.checks.cols2{columns:2;column-gap:16px}
   ul.checks.cols2 li{break-inside:avoid}
   #docs li .n::before{content:counter(i) ".";color:var(--muted)}
@@ -368,6 +387,19 @@
   </div>
 
   <div class="compare" id="compare"></div>
+
+  <div class="hltwrap" data-secbox="hlt">
+    <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="hlt"></label>ตารางดอกเบี้ย Honda Leasing <span class="hltsub">(HLTC-NM 11/2026)</span></span>
+      <span class="no-print" style="font-weight:400;font-size:12px">ตารางแยก — ไม่กระทบแบบเปรียบเทียบด้านบน</span></div>
+    <div class="box">
+      <div class="hltctl no-print">
+        <label>แบบที่ <select id="hltOpt"></select></label>
+        <span class="hltgrp" id="hltCust"></span>
+      </div>
+      <div class="hltctl no-print" id="hltSpecial"></div>
+      <div id="hltOut"></div>
+    </div>
+  </div>
 
   <div class="gifts-wrap" data-secbox="gifts">
     <div class="sec-title"><span><label class="secchk no-print" title="ติ๊กเพื่อแสดงในใบเสนอราคา"><input type="checkbox" data-sec="gifts" checked></label>รายการของแถม</span>
@@ -1167,7 +1199,7 @@ function newState(){
     custName:'',custPhone:'',financeCo:'',
     dealerName:$('#dealerName').value, dealerAddr:$('#dealerAddr').value,
     saleName:$('#saleName').value, salePhone:$('#salePhone').value, saleLine:$('#saleLine').value,
-    remark:$('#remark').value, closing:CLOSING_DEFAULT, sec:{},
+    remark:$('#remark').value, closing:CLOSING_DEFAULT, sec:{hlt:false},
     costFrom:0,
     opts:[blankOpt(names.includes('City')?'City':names[0]), blankOpt(names.includes('HR-V')?'HR-V':names[1]||names[0])],
     lists:clone(DEFAULT_LISTS), listVer:LIST_VERSION,
@@ -1322,7 +1354,7 @@ function renderOpts(){
   c.style.setProperty('--pcols', Math.min(shown,3));
   c.classList.toggle('c3', n>=3);
   c.innerHTML=state.opts.map((_,i)=>optHTML(i)).join('');
-  renderCost(); renderTrade();
+  renderCost(); renderTrade(); renderHlt();
   update();
 }
 function update(){
@@ -1828,11 +1860,73 @@ $('#revOut').addEventListener('click',e=>{ const b=e.target.closest('[data-revus
   const o=state.opts[+$('#revOpt').value], m=+b.dataset.revuse; o.downMode='amt'; o.downAmt=+b.dataset.down; o.rateAuto=true; o.fin=true; o.termOff={}; TERMS.forEach(t=>{ if(t!==m) o.termOff[t]=true; });
   renderOpts(); dlgRev.close(); toast('ตั้งเงินดาวน์ '+fmt(o.downAmt)+' บาท / '+m+' งวด แล้ว'); });
 
+/* ================= ตารางดอกเบี้ย Honda Leasing (แยกจากแบบเปรียบเทียบ) ================= */
+// ที่มา: HLTC-NM 11/2026 — คอลัมน์ [48, 60, 72, 84 งวด] (12-48 เดือน = 48)
+const HLT_T=[48,60,72,84];
+const HLT_A={10:[3.55,3.95,4.25,4.65],15:[3.05,3.25,3.65,4.15],20:[2.45,2.65,3.05,3.65],25:[2.25,2.49,2.89,3.45]};            // New City / City / BR-V / WR-V
+const HLT_C={10:[3.29,3.69,3.79,4.69],15:[2.69,2.79,3.19,3.59],20:[2.29,2.39,2.69,3.09],25:[1.99,2.29,2.59,2.79],30:[1.85,2.15,2.45,2.65]}; // Civic / HR-V / CR-V / Accord / STEP WGN / e:N1 / e:N2
+const HLT_GOV={0:[3.77,4.11],15:[3.33,3.44,3.66,4.11]};                                                                          // ตาราง 2
+const HLT_KB=[[10,'10%',[5.15,5.35,5.45,5.55]],[15,'15%',[4.25,4.55,4.65,5.05]],[20,'20% - 30%',[4.15,4.25,4.35,4.55]],[30,'>30% - 35%',[4.25,4.35,4.45,4.65]],[35,'>35% - 40%',[4.35,4.45,4.55,4.75]],[40,'>40% - 50%',[4.45,4.55,4.65,4.85]]]; // ตาราง 3 Kick Back / 4 ฟรีประกันภัย
+const HLT_GRP={'City':['A',1],'City Hatchback':['A',1],'BR-V':['A',0],'WR-V':['A',0],'Civic':['C',0],'HR-V':['C',0],'All New HR-V 2027':['C',0],'Accord':['C',0],'CR-V':['C',0],'STEP WGN':['C',0],'e:N1':['C',0],'e:N2':['C',0,1]}; // [ตาราง, มี FJ/YTO, ห้ามอาชีพพิเศษ]
+const HLT_KBAMT={'City':20000,'City Hatchback':20000,'BR-V':20000,'WR-V':20000,'Civic':22000,'HR-V':22000,'All New HR-V 2027':22000,'CR-V':22000,'Accord':22000,'STEP WGN':22000,'e:N1':22000,'e:N2':22000};
+function hltState(){ return state.hlt ??= {opt:0,cust:'gen',occ:false,sp:''}; }
+function hltRows(o,h){       // → {rows:[{label,down,rates[4]|null,na}], note}
+  const g=HLT_GRP[o.model]; if(!g) return {rows:[],note:'รุ่นนี้ไม่มีในตารางดอกเบี้ย Honda Leasing'};
+  const total=base(o).total, mk=(label,down,r)=>{ const fin=total*(1-down/100); return {label,down,rates:r,fin}; };
+  if(h.sp==='gov') return {rows:Object.keys(HLT_GOV).map(d=>mk(d+'%',+d,HLT_GOV[d])),note:'ตาราง 2: กลุ่มข้าราชการ / พนักงานรัฐวิสาหกิจ / อาชีพพิเศษ (ดอกเบี้ยรับขั้นต่ำ 40,000 บาท)'};
+  if(h.sp==='kb'||h.sp==='fi'){
+    if(!HLT_KBAMT[o.model]) return {rows:[],note:'รุ่นนี้ไม่มีในตาราง Kick Back / ฟรีประกันภัย'};
+    return {rows:HLT_KB.map(([d,l,r])=>{ const x=mk(l,d,r); x.na=x.fin<350000; return x; }),
+      note:(h.sp==='kb'?`ตาราง 3: Kick Back — รับค่าช่วยเหลือการขายเพิ่ม ${fmt(HLT_KBAMT[o.model])} บาท`:'ตาราง 4: ดอกเบี้ยฟรีประกันภัย')+' · ยอดจัดต้องไม่ต่ำกว่า 350,000 บาท (แถวที่ขีดฆ่า = ยอดจัดไม่ถึง) · คิดค่างวดที่ดาวน์ต่ำสุดของช่วง'};
+  }
+  const tbl=g[0]==='A'?HLT_A:HLT_C;
+  let disc=0, lbl=[];
+  if(g[1]&&h.cust==='fj'){ disc+=0.10; lbl.push('First Jobber −0.10'); }
+  if(g[1]&&h.cust==='yto'){ disc+=0.15; lbl.push("You're the One −0.15"); }
+  if(h.occ&&!g[2]){ disc+=0.10; lbl.push('อาชีพพิเศษ −0.10'); }
+  return {rows:Object.keys(tbl).map(d=>mk(d+'%',+d,tbl[d].map(v=>+(v-disc).toFixed(2)))),
+    note:'ตาราง 1: อัตราดอกเบี้ยมาตรฐานประจำเดือน'+(lbl.length?' · '+lbl.join(' · '):' · ลูกค้าทั่วไป')+' (ดอกเบี้ยรับขั้นต่ำ 40,000 บาท)'};
+}
+function renderHlt(){
+  const h=hltState(), box=$('#hltOut'); if(!box) return;
+  const sel=$('#hltOpt'); sel.innerHTML=state.opts.map((o,i)=>`<option value="${i}">แบบที่ ${i+1}: ${esc(o.model)} ${esc(o.type)}</option>`).join('');
+  if(h.opt>=state.opts.length) h.opt=0; sel.value=h.opt;
+  const o=state.opts[h.opt], g=HLT_GRP[o.model]||[], std=!h.sp;
+  const rb=(k,t,ok)=>`<label class="${ok?'':'dis'}"><input type="radio" name="hltc" data-hc="${k}" ${h.cust===k?'checked':''} ${ok?'':'disabled'}> ${t}</label>`;
+  $('#hltCust').innerHTML=rb('gen','ลูกค้าทั่วไป',std)+rb('fj','First Jobber',std&&g[1])+rb('yto',"You're the One",std&&g[1])
+     +`<label class="${std&&!g[2]?'':'dis'}"><input type="checkbox" data-hocc ${h.occ&&std&&!g[2]?'checked':''} ${std&&!g[2]?'':'disabled'}> อาชีพพิเศษ (ข้าราชการ / รัฐวิสาหกิจ / เงินเดือนผ่านบัญชีธนาคาร)</label>`;
+  $('#hltSpecial').innerHTML=[['gov','ตารางข้าราชการ / รัฐวิสาหกิจ / อาชีพพิเศษ (ตาราง 2)'],['kb','ดอกเบี้ย Kick Back (ตาราง 3)'],['fi','ดอกเบี้ยฟรีประกันภัย (ตาราง 4)']]
+     .map(([k,t])=>`<label><input type="checkbox" data-hsp="${k}" ${h.sp===k?'checked':''}> ${t}</label>`).join('')
+     +'<span class="muted" style="font-size:12px">ติ๊กตารางพิเศษแล้วจะใช้ตารางนั้นแทนตารางมาตรฐาน</span>';
+  const r=hltRows(o,h), curDown=base(o).downPct;
+  if(!r.rows.length){ box.innerHTML=`<div class="hltnote">${r.note}</div>`; return; }
+  let cur=-1; r.rows.forEach((x,i)=>{ if(curDown+1e-6>=x.down) cur=i; });
+  box.innerHTML=`<table class="hlt"><tr><th rowspan="2">ดาวน์</th><th rowspan="2">เงินดาวน์ (บาท)</th>${HLT_T.map(m=>`<th>${m===48?'12-48':m} งวด</th>`).join('')}<th rowspan="2" class="no-print"></th></tr>
+    <tr>${HLT_T.map(()=>`<th style="font-weight:400;font-size:11px">ดอกเบี้ย % · ค่างวด</th>`).join('')}</tr>
+    ${r.rows.map((x,i)=>`<tr class="${i===cur?'cur':''} ${x.na?'na':''}"><td class="dn">${x.label}</td><td>${fmt(base(o).total*x.down/100)}</td>
+      ${HLT_T.map((m,j)=>{ const rt=x.rates[j]; if(rt==null) return '<td style="background:#222"></td>'; const f=x.fin, ins=Math.ceil((f+f*rt/100*(m/12))/m); return `<td><b>${rt.toFixed(2)}%</b><small>${fmt(ins)}</small></td>`; }).join('')}
+      <td class="no-print">${x.na?'':`<button data-huse="${i}">ใช้</button>`}</td></tr>`).join('')}</table>
+    <div class="hltnote">${esc(o.model)} ${esc(o.type)} · ราคารวม ${fmt(base(o).total)} บาท · ${r.note}</div>`;
+}
+$('[data-secbox=hlt]').addEventListener('change',e=>{
+  const h=hltState(), t=e.target;
+  if(t.id==='hltOpt') h.opt=+t.value;
+  else if(t.dataset.hc) h.cust=t.dataset.hc;
+  else if(t.hasAttribute('data-hocc')) h.occ=t.checked;
+  else if(t.dataset.hsp) h.sp=t.checked?t.dataset.hsp:'';
+  else return;
+  renderHlt();
+});
+$('#hltOut').addEventListener('click',e=>{ const b=e.target.closest('[data-huse]'); if(!b) return;
+  const h=hltState(), o=state.opts[h.opt], x=hltRows(o,h).rows[+b.dataset.huse];
+  o.downMode='pct'; o.downPct=x.down; o.rateAuto=false; o.rates={}; HLT_T.forEach((m,j)=>{ if(x.rates[j]!=null) o.rates[m]=x.rates[j]; });
+  renderOpts(); toast('ตั้งดาวน์ '+x.label+' และดอกเบี้ย Honda Leasing ให้แบบที่ '+(h.opt+1)+' แล้ว'); });
+
 /* ================= Init ================= */
 renderLogo();
 state = JSON.parse(localStorage.getItem('hq_last')||'null') || newState();
 state.opts.forEach(normOpt); delete state.twoCols;
-state.closing ??= CLOSING_DEFAULT; state.sec ??= {}; state.lists.special ??= clone(DEFAULT_LISTS.special);
+state.closing ??= CLOSING_DEFAULT; state.sec ??= {}; if(state.sec.hlt===undefined) state.sec.hlt=false; state.lists.special ??= clone(DEFAULT_LISTS.special);
 if(/\.{4,}/.test(state.dealerName||'')) state.dealerName=$('#dealerName').defaultValue;
 if(/\.{4,}/.test(state.dealerAddr||'')) state.dealerAddr=$('#dealerAddr').defaultValue;
 if(state.saleName==='ตั๊ก'&&!state.salePhone&&!state.saleLine){ state.saleName='วิทยา สิทธิโสภณ (เซลล์ หนึ่ง)'; state.salePhone='097-963-1146'; state.saleLine='storyman'; }
